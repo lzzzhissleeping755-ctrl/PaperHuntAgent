@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# Environment & Secrets
+.env
+.env.local
+
+# Runtime Logs & Generated Outputs
+logs/*.jsonl
+outputs/*.json
+outputs/*.md
+outputs/cache/
+weights.backup.*.json
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
