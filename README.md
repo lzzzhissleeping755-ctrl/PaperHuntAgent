@@ -1,6 +1,6 @@
 # Paper Research Pipeline — Multi-Agent Alpha Mining in Quant Finance
 
-一个由 **Stage 1（PaperSearchAgent / ReportExtractAgent）→ Stage 2（PaperScoreAgent）→ Stage 3（EvaluationAgent）** 组成的三阶段科研流水线，面向 **量化金融 × Multi-Agent AI（Alpha Mining / Factor Mining）** 方向，支持 **联网主题检索**、**本地 PDF 研报抽取（含研报本体评估）** 与 **混合模式**，最终产出双维度加权终排、可追溯复现可行性审计报告与完整运行日志。
+A three-stage research pipeline composed of **Stage 1 (`PaperSearchAgent` / `ReportExtractAgent`) → Stage 2 (`PaperScoreAgent`) → Stage 3 (`EvaluationAgent`)**, tailored for **Quantitative Finance × Multi-Agent AI (Alpha Mining / Factor Mining)**. It supports **online topic search**, **local PDF research report extraction (including evaluating the report itself)**, and **hybrid mode**, ultimately producing a dual-dimension weighted final ranking, traceable reproduction feasibility audit reports, and complete execution logs.
 
 ---
 
@@ -20,179 +20,179 @@ flowchart TD
 ```
 
 ### Key Features
-- **三种 Stage 1 输入模式 (`--mode`)**:
-  - `search`（默认）：联网多渠道文献检索（Semantic Scholar / arXiv / GitHub）。
-  - `report`：读取本地 PDF/MD 专业研究报告，支持 **通道 0（研报本体 `report_self`）+ 通道 1（正文提及论文 `report_body`）+ 通道 2（参考文献 `report_reference`）**，严格限定 `year >= 2024`。
-  - `hybrid`：先跑 `ReportExtractAgent`（研报候选优先占配额），剩余名额由 `PaperSearchAgent` 补齐并按 DOI/标题去重，严格受 `--max-papers` 封顶控制。
-- **arXiv 新预印本 D 维度宽容机制 (`PaperScoreAgent`)**：对近 0–12 个月发布的 arXiv 预印本，减轻低引用惩罚，转而重点评估 GitHub Stars、近期 Commit/Issue 活跃度与社区复现讨论热度。
-- **Agent 3 盲评 + 开源硬门槛 + 防空壳核验 (`EvaluationAgent`)**：
-  - 彻底盲评：不传入 Q 分，消除锚定偏差；审计结束后由编排层注入 Q 分。
-  - 开源/可访问 Prompts 硬门槛：结合正文/附录中的系统缩写、作者与链接多线索定位 GitHub 仓库；若无匹配仓库且正文/附录无完整可复现 Prompts，直接按不可用剔除出终排。
-  - 长 PDF 60 页扫描与附录定向翻页（`section_index` + `start_page`/`end_page`）。
-  - 核心执行链路核验（防空壳仓库）+ `reproduction_cost_estimate`（复现成本估算）+ `lookahead_bias_risk`（LLM 时间泄露与未来函数风险检查）。
-- **完整 Agent 运行日志持久化**：每次运行自动保存 `logs/runs/<run_id>.log`、`logs/runs/<run_id>_trace.jsonl` 与 `logs/run_log.jsonl`。
+- **Three Stage-1 Input Modes (`--mode`)**:
+  - `search` (default): Multi-channel online literature discovery (Semantic Scholar / arXiv / GitHub).
+  - `report`: Reads local PDF/MD professional research reports, supporting **Channel 0 (the report itself, `report_self`) + Channel 1 (papers mentioned in the body, `report_body`) + Channel 2 (references, `report_reference`)**, strictly restricted to `year >= 2024`.
+  - `hybrid`: Runs `ReportExtractAgent` first (report candidates take priority slots), then fills remaining slots with `PaperSearchAgent` with DOI/title deduplication, strictly capped by `--max-papers`.
+- **Lenient Dimension-D Rule for Recent arXiv Preprints (`PaperScoreAgent`)**: For arXiv preprints released within the last 0–12 months, relaxes low-citation penalties and instead focuses on GitHub Stars, recent Commit/Issue activity, and community reproduction discussion traction.
+- **Agent 3 Blind Evaluation + Open-Source Hard Gate + Anti-Hollow-Repo Verification (`EvaluationAgent`)**:
+  - Strict blind evaluation: Does not pass the Q score into the LLM, eliminating anchoring bias; the orchestrator injects the Q score after auditing completes.
+  - Open-source / accessible prompts hard gate: Combines multiple clues from the body/appendix (system acronyms, authors, and links) to locate the GitHub repository; if no matching repository exists and neither the body nor appendix contains complete reproducible prompts, the paper is directly excluded from the final ranking as unusable.
+  - Long-PDF 60-page scanning and targeted appendix paging (`section_index` + `start_page`/`end_page`).
+  - Core execution path verification (anti-hollow-repo check) + `reproduction_cost_estimate` (reproduction cost estimation) + `lookahead_bias_risk` (LLM temporal leakage and look-ahead bias risk inspection).
+- **Persistent Full Agent Execution Logs**: Every run automatically saves `logs/runs/<run_id>.log`, `logs/runs/<run_id>_trace.jsonl`, and `logs/run_log.jsonl`.
 
 ---
 
 ## Quick Start
 
-### 1. 安装虚拟环境与依赖
+### 1. Install Virtual Environment & Dependencies
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
-> **提示（Windows 常见问题）**：如果执行 `.venv\Scripts\Activate.ps1` 时提示「在此系统上禁止运行脚本」，无需修改系统安全策略，后续所有命令直接把 `python` 替换成 `.venv\Scripts\python.exe`、`pytest` 替换成 `.venv\Scripts\python.exe -m pytest` 即可。
+> **Tip (Common Windows Issue)**: If running `.venv\Scripts\Activate.ps1` shows an error saying "running scripts is disabled on this system", you do not need to change your system security policy—simply replace `python` with `.venv\Scripts\python.exe` and `pytest` with `.venv\Scripts\python.exe -m pytest` in all subsequent commands.
 
 ---
 
-### 2. 离线冒烟测试（无需任何 API Key）
-在填写真实 API Key 之前，建议先用 `--provider mock` 跑通整条流水线，确认本地环境正常：
+### 2. Offline Smoke Tests (No API Key Required)
+Before entering a real API key, it is recommended to run through the entire pipeline using `--provider mock` to confirm your local environment works properly:
 ```powershell
-# 模式 1：联网检索模式（Mock 模拟）
+# Mode 1: Online search mode (Mock simulation)
 python pipeline.py --provider mock --mode search --input example_input.json
 
-# 模式 2：本地 PDF 研报抽取模式（Mock 模拟）
+# Mode 2: Local PDF research report extraction mode (Mock simulation)
 python pipeline.py --provider mock --mode report --report reports/sample.pdf
 
-# 模式 3：混合模式（研报优先 + 联网补齐，受 --max-papers 封顶）
+# Mode 3: Hybrid mode (Report-first + online fill, capped by --max-papers)
 python pipeline.py --provider mock --mode hybrid --report reports/sample.pdf --max-papers 4
 ```
-运行完成后，打开 `outputs/latest_report.md` 即可看到生成的示例报告。
+Once finished, open `outputs/latest_report.md` to view the generated sample report.
 
 ---
 
-### 3. 插入 API Key 完整分步教程（联网真实运行必读）
+### 3. Step-by-Step Guide to Adding API Keys (Required for Live Runs)
 
-> **核心原则**：所有 API Key 都填写在**项目根目录下的 `.env` 文件**中（不要改 `.env.example`，也不要把 `.env` 提交到 GitHub；`.gitignore` 已自动排除 `.env`）。
+> **Core Principle**: All API keys must be entered in the **`.env` file in the project root directory** (do not modify `.env.example`, and do not commit `.env` to GitHub; `.gitignore` already excludes `.env` automatically).
 
-#### 第一步（插入前准备）：复制生成 `.env` 文件
-在项目根目录（与 `pipeline.py`、`README.md` 同级的目录）执行以下命令，把模板文件 `.env.example` 复制为 `.env`：
+#### Step 1 (Before Adding Keys): Copy and Create the `.env` File
+In the project root directory (the same folder as `pipeline.py` and `README.md`), run the following command to copy the template file `.env.example` into `.env`:
 
-- **Windows (PowerShell)**：
+- **Windows (PowerShell)**:
   ```powershell
   Copy-Item .env.example .env
   ```
-- **macOS / Linux (Bash/Zsh)**：
+- **macOS / Linux (Bash/Zsh)**:
   ```bash
   cp .env.example .env
   ```
-- **手动方式**：在文件管理器中复制 `.env.example`，粘贴到同一目录下并重命名为 `.env`。
+- **Manual Method**: Copy `.env.example` in your file explorer, paste it into the same directory, and rename it to `.env`.
 
-此时你的项目根目录应该同时存在 `.env.example`（模板）和 `.env`（你本地私有配置文件）。
+At this point, your project root directory should contain both `.env.example` (template) and `.env` (your local private configuration file).
 
 ---
 
-#### 第二步（打开文件并确认位置）：填写大模型 API Key（三选一）
-用任意编辑器（VS Code、Antigravity、记事本等）打开刚刚创建的 **`.env`** 文件，找到第 1~18 行，按你打算使用的大模型平台**三选一**填写即可（不用的平台保持等号右边为空）：
+#### Step 2 (Open the File & Locate the Fields): Fill in Your LLM API Key (Choose One of Three)
+Open the newly created **`.env`** file in any text editor (VS Code, Antigravity, Notepad, etc.), locate lines 1–18, and fill in **one of the three options** corresponding to the LLM provider you plan to use (leave unused providers blank after the `=` sign):
 
-##### 方案 A：使用 Google Gemini（默认推荐）
-1. 前往 [Google AI Studio](https://aistudio.google.com/apikey) 创建并复制你的 API Key。
-2. 在 `.env` 中修改以下 4 项，把 Key 直接粘贴在 `GEMINI_API_KEY=` 的等号后面：
+##### Option A: Google Gemini (Default & Recommended)
+1. Go to [Google AI Studio](https://aistudio.google.com/apikey) to create and copy your API key.
+2. Edit the following 4 fields in `.env`, pasting your key directly after `GEMINI_API_KEY=`:
 ```env
 LLM_PROVIDER=gemini
 LLM_MODEL=gemini-2.5-flash
-GEMINI_API_KEY=AIzaSy你的真实GeminiKey粘贴在这里
+GEMINI_API_KEY=AIzaSy_paste_your_real_gemini_key_here
 PROMPT_LANG=zh
 ```
-> 如需更强推理能力，可将 `LLM_MODEL` 改为 `gemini-2.5-pro`。
+> For stronger reasoning capability, you can change `LLM_MODEL` to `gemini-2.5-pro`.
 
-##### 方案 B：使用 OpenAI / DeepSeek / OpenRouter（OpenAI 兼容接口）
-1. 前往对应平台控制台获取 API Key。
-2. 在 `.env` 中修改以下配置，把 Key 粘贴在 `OPENAI_API_KEY=` 后面：
-   - **OpenAI 官方**：
+##### Option B: OpenAI / DeepSeek / OpenRouter (OpenAI-Compatible API)
+1. Obtain your API key from the corresponding provider's console.
+2. Edit the following fields in `.env`, pasting your key after `OPENAI_API_KEY=`:
+   - **Official OpenAI**:
      ```env
      LLM_PROVIDER=openai
      LLM_MODEL=gpt-4o
-     OPENAI_API_KEY=sk-你的真实OpenAIKey粘贴在这里
+     OPENAI_API_KEY=sk-paste_your_real_openai_key_here
      OPENAI_BASE_URL=
      PROMPT_LANG=zh
      ```
-   - **DeepSeek / OpenRouter / 其他兼容中转站**（需额外填写 `OPENAI_BASE_URL=`）：
+   - **DeepSeek / OpenRouter / Other Compatible Gateways** (requires setting `OPENAI_BASE_URL=`):
      ```env
      LLM_PROVIDER=openai
      LLM_MODEL=deepseek-chat
-     OPENAI_API_KEY=sk-你的真实DeepSeekKey粘贴在这里
+     OPENAI_API_KEY=sk-paste_your_real_deepseek_key_here
      OPENAI_BASE_URL=https://api.deepseek.com/v1
      PROMPT_LANG=zh
      ```
 
-##### 方案 C：使用 Anthropic Claude
-1. 前往 [Anthropic Console](https://console.anthropic.com/) 创建 API Key。
-2. 在 `.env` 中修改以下配置，把 Key 粘贴在 `ANTHROPIC_API_KEY=` 后面：
+##### Option C: Anthropic Claude
+1. Go to [Anthropic Console](https://console.anthropic.com/) to create an API key.
+2. Edit the following fields in `.env`, pasting your key after `ANTHROPIC_API_KEY=`:
 ```env
 LLM_PROVIDER=anthropic
 LLM_MODEL=claude-sonnet-4-20250514
-ANTHROPIC_API_KEY=sk-ant-你的真实ClaudeKey粘贴在这里
+ANTHROPIC_API_KEY=sk-ant-paste_your_real_claude_key_here
 PROMPT_LANG=zh
 ```
 
-> **新手避坑（格式注意）**：
-> 1. 等号 `=` 左右**不要加空格**（正确：`GEMINI_API_KEY=AIza...`；错误：`GEMINI_API_KEY = AIza...`）。
-> 2. Key 外面**不要加引号**（不要写成 `"AIza..."`）。
-> 3. 只需要填写与 `LLM_PROVIDER` 对应的那一个 Key，其余未使用的 Key 留空即可。
-> 4. 编辑完成后务必**保存 `.env` 文件**（`Ctrl+S`）。
+> **Beginner Formatting Tips (Avoid Common Mistakes)**:
+> 1. Do **not** put spaces around the `=` sign (Correct: `GEMINI_API_KEY=AIza...`; Incorrect: `GEMINI_API_KEY = AIza...`).
+> 2. Do **not** wrap the key in quotes (do not write `"AIza..."`).
+> 3. Only fill in the key corresponding to your chosen `LLM_PROVIDER`; leave the other unused keys blank.
+> 4. Make sure to **save the `.env` file** (`Ctrl+S`) after editing.
 
 ---
 
-#### 第三步（强烈推荐 / 可选）：填写学术与 GitHub 辅助 Key
-在同一个 **`.env`** 文件的第 20~28 行，可以继续补充以下 Key 来大幅提升检索与复现审计成功率：
+#### Step 3 (Strongly Recommended / Optional): Add Academic & GitHub Auxiliary Keys
+In lines 20–28 of the same **`.env`** file, you can add the following keys to significantly improve literature search and reproduction audit success rates:
 
 ```env
-# 【强烈推荐】GitHub 个人访问令牌（只读权限即可），把 API 限额从 60次/小时 提升到 5000次/小时
-# 获取位置：GitHub 右上角头像 -> Settings -> Developer settings -> Personal access tokens -> Tokens (classic)
-GITHUB_TOKEN=ghp_你的GitHubToken
+# [Strongly Recommended] GitHub Personal Access Token (read-only access is sufficient); raises API rate limit from 60/hr to 5000/hr
+# Where to generate: GitHub top-right avatar -> Settings -> Developer settings -> Personal access tokens -> Tokens (classic)
+GITHUB_TOKEN=ghp_your_github_token
 
-# 【推荐】填写你的常用邮箱即可，无需申请密码，用于 Unpaywall 合法开放获取 PDF 查询
+# [Recommended] Simply enter your regular email address (no password/registration required) for legal Unpaywall OA PDF lookup
 UNPAYWALL_EMAIL=your_email@example.com
 
-# 【可选】Semantic Scholar API Key（提升文献检索速率，不填也可使用公共限额）
+# [Optional] Semantic Scholar API Key (increases literature search rate limits; public rate limit still works if left blank)
 SEMANTIC_SCHOLAR_API_KEY=
 
-# 【可选】CORE 学术检索 API Key
+# [Optional] CORE Academic Search API Key
 CORE_API_KEY=
 ```
 
 ---
 
-#### 第四步（插入后操作）：验证 Key 并正式运行流水线
+#### Step 4 (After Adding Keys): Verify Your Key and Run the Pipeline Live
 
-1. **先确认处于 `.venv` 虚拟环境**（终端提示符前有 `(.venv)`，否则用 `.venv\Scripts\python.exe` 替代 `python`）。
-2. **首次小规模联调验证**（建议先设 `--max-papers 2` 并开启 `--use-cache`，低成本验证 Key 和网络是否通畅）：
+1. **Confirm you are inside the `.venv` virtual environment** (your terminal prompt starts with `(.venv)`; otherwise use `.venv\Scripts\python.exe` instead of `python`).
+2. **Run a small initial live test** (recommended: set `--max-papers 2` and enable `--use-cache` to verify your key and network connectivity at minimal cost):
    ```powershell
    python pipeline.py --mode search --query "Multi-agent LLM framework for alpha factor mining" --max-papers 2 --use-cache
    ```
-3. **正式运行三种模式**：
-   - **模式 A：联网主题检索 (`search`)**
+3. **Run the three live modes**:
+   - **Mode A: Online Topic Search (`search`)**
      ```powershell
      python pipeline.py --mode search --input example_input.json --use-cache
      ```
-   - **模式 B：本地 PDF 研报抽取 (`report`)**
-     先将你的 PDF/MD 研报放入项目下的 `reports/` 文件夹，再指定路径运行：
+   - **Mode B: Local PDF Research Report Extraction (`report`)**
+     First place your PDF/MD research report into the `reports/` folder in the project, then specify its path:
      ```powershell
      python pipeline.py --mode report --report "reports/quant_ai_agents_2025.pdf" --use-cache
      ```
-   - **模式 C：混合模式 (`hybrid`，研报优先 + 联网补齐)**
+   - **Mode C: Hybrid Mode (`hybrid`, Report-First + Online Fill)**
      ```powershell
      python pipeline.py --mode hybrid --report "reports/quant_ai_agents_2025.pdf" --query "Multi-agent LLM alpha factor mining" --max-papers 10 --use-cache
      ```
-   > **临时切换模型小技巧**：无需反复改 `.env`，可直接在命令行用 `--provider`、`--model`、`--lang` 临时覆盖，例如：`python pipeline.py --provider openai --model gpt-4o --lang en --max-papers 3`。
+   > **Quick Tip for Switching Models Temporarily**: No need to edit `.env` repeatedly—override directly from the command line using `--provider`, `--model`, and `--lang`, e.g.: `python pipeline.py --provider openai --model gpt-4o --lang en --max-papers 3`.
 
-4. **查看运行结果与排错日志**：
-   - **最终报告（推荐先看）**：`outputs/latest_report.md`（包含终排表格、不可获取熔断清单与逐篇复现可行性审计详情）。
-   - **结构化数据**：`outputs/final_report.json`（及按次归档的 `outputs/<run_id>_final_report.json`）。
-   - **运行与排错日志**：`logs/runs/<run_id>.log`（可读日志）与 `logs/runs/<run_id>_trace.jsonl`（Agent 每次工具调用与耗时轨迹）。
+4. **Inspect Outputs and Debugging Logs**:
+   - **Final Report (Recommended First Read)**: `outputs/latest_report.md` (includes the final ranking table, inaccessible circuit-breaker list, and per-paper feasibility audit details).
+   - **Structured Data**: `outputs/final_report.json` (plus per-run archived `outputs/<run_id>_final_report.json`).
+   - **Execution & Debugging Logs**: `logs/runs/<run_id>.log` (human-readable log) and `logs/runs/<run_id>_trace.jsonl` (structured trace of every agent tool call and latency).
 
-#### 常见配置报错排查
-| 报错现象 | 常见原因 | 解决方法 |
+#### Common Configuration Troubleshooting
+| Error Symptom | Common Cause | Solution |
 |---|---|---|
-| `Missing API key` / `401 Unauthorized` | `.env` 未保存、Key 填错行，或 `LLM_PROVIDER` 与所填 Key 不匹配 | 检查 `.env` 是否位于项目根目录、等号两侧无空格引号，并核对 `LLM_PROVIDER` 与对应 Key 一致 |
-| GitHub 检索返回 `403 rate limit exceeded` | 未配置 `GITHUB_TOKEN`，触发匿名 60 次/小时上限 | 在 `.env` 中填入只读 `GITHUB_TOKEN=` 后重跑（加 `--use-cache` 可复用已评估论文） |
-| 命令行修改 `.env` 后不生效 | 系统环境变量中存在同名旧 Key（`load_dotenv(..., override=False)` 优先读系统环境变量） | 检查终端是否设置过同名系统环境变量，或重开终端后再运行 |
+| `Missing API key` / `401 Unauthorized` | `.env` was not saved, the key was pasted on the wrong line, or `LLM_PROVIDER` does not match the filled key | Verify `.env` is in the project root, there are no spaces or quotes around `=`, and `LLM_PROVIDER` matches the corresponding key |
+| GitHub search returns `403 rate limit exceeded` | `GITHUB_TOKEN` is not configured, hitting the anonymous 60 requests/hour limit | Fill in a read-only `GITHUB_TOKEN=` in `.env` and re-run (add `--use-cache` to reuse already-evaluated papers) |
+| Changes to `.env` do not take effect | An older system environment variable with the same name exists (`load_dotenv(..., override=False)` prioritizes system environment variables) | Check whether a system environment variable with the same name is set in your terminal, or open a new terminal and re-run |
 
 ---
 
-### 4. 人工反馈与权重优化（可选）
+### 4. Human Feedback & Weight Optimization (Optional)
 ```powershell
 python record_feedback.py
 python optimize_weights.py
@@ -204,4 +204,4 @@ python optimize_weights.py
 ```powershell
 pytest -v
 ```
-（如 PowerShell 禁止激活 `.venv`，请使用 `.venv\Scripts\python.exe -m pytest -v`。）
+(If PowerShell blocks activating `.venv`, use `.venv\Scripts\python.exe -m pytest -v`.)
