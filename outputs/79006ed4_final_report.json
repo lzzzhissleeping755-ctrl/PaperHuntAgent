@@ -1,0 +1,2891 @@
+{
+  "run_id": "79006ed4",
+  "created_at": "2026-12-23T14:59:11Z",
+  "mode": "hybrid",
+  "user_query": "Multi-agent AI system for alpha factor mining and discovery in quantitative trading",
+  "seed_paper": null,
+  "report_paths": [
+    "C:\\Users\\zhhao\\Desktop\\26 WInter\\SearchAgent\\reports\\20260623_东吴证券_金工专题报告：深度学习系列之四-从人工写因子到AI写因子-LLM-MCTS驱动的可解释因子迭代框架.pdf",
+    "C:\\Users\\zhhao\\Desktop\\26 WInter\\SearchAgent\\reports\\20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf"
+  ],
+  "weights_version": "v1",
+  "weights_used": {
+    "quality_score": 0.5,
+    "feasibility_score": 0.5
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "title": "R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric Factors and Model Joint Optimization",
+      "doi": "10.48550/arXiv.2505.15155",
+      "year": 2025,
+      "venue": "arXiv",
+      "discovery_method": "report_body",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 96,
+      "feasibility_score": 84,
+      "combined_score": 90,
+      "repo_status": "found",
+      "repo_url": "https://github.com/microsoft/RD-Agent",
+      "top_strength": "由 MSRA 团队提出并发表于 NeurIPS 2025，结合 Qlib 与开源代码库 RD-Agent 实现了端到端可复现的因子-模型协同自动化研发闭环，学术引用已达 76 次。",
+      "top_weakness": "当前可读正文摘录仅覆盖前 3 页，尚无法直接核验其实验部分的交易成本/滑点假设、样本外切分细节及与 Fama-French 等经典因子模型的对比结果。",
+      "critical_blockers": [
+        "无致命熔断项；需注意的次级工程问题：(1) rdagent/scenarios/qlib/proposal/bandit.py 第 44 行键名 \"1day.excess_return_with_cost.annualized_return \" 末尾多出一个空格，会导致 Bandit 奖励提取中 ARR 静默回退为 0.0；(2) Qlib 回测默认依赖 Docker（QTDockerEnv）或独立 Conda 环境，且 requirements.txt 大多数依赖未锁版本；(3) 论文正文默认配置与仓库默认值（temperature、embedding 模型）略有差异。"
+      ],
+      "reproduction_cost_estimate": "中（论文单次运行 6h-12h、约 23-44 轮实验且内层 Co-STEER 最多 10 次迭代，估算需 300-1,350 次 LLM 调用及若干 Embedding 调用；因附录 D.5 图 11 仅以图片呈现未能提取精确美元数，按 GPT-4o / o3-mini / o4-mini 定价估算单次 12h 联合实验约 $15-$80；硬件方面 R&D-Factor 仅需 CPU，R&D-Model/联合优化建议配置 1 张消费级或云端 GPU，无需论文中的 4×RTX A6000 即可完成单次复现）",
+      "lookahead_bias_risk": "低至中（主实验 CSI 300 测试集 2017-2020 及仓库默认日期均早于 GPT-4o/o4-mini 知识截止日，但论文附录 D.1 已补充 2024-01 至 2025-06 的 CSI 500 与 NASDAQ 100 样本外实验，其中 GPT-4o 截止日为 2023-10-01 完全早于测试期，o4-mini 截止日为 2024-06-01 仅与测试期前 5 个月重叠；复现时仍建议改用 2025+ 数据窗口，并对 LLM 生成的因子 Python 代码执行未来函数审计及排查指数成分股生存者偏差）"
+    },
+    {
+      "rank": 2,
+      "title": "AlphaCrafter: Harnessing Multi-Agent Workflows for Cross-Sectional Quantitative Trading",
+      "doi": "10.48550/arXiv.2605.05580",
+      "year": 2026,
+      "venue": "arXiv",
+      "discovery_method": "report_body",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 76,
+      "feasibility_score": 78,
+      "combined_score": 77,
+      "repo_status": "found",
+      "repo_url": "https://github.com/NJU-LINK/AlphaCrafter",
+      "top_strength": "首创Harness驱动的量化多智能体框架，用可编程策略规范、显式验证阈值与持久记忆替代松散Prompt流程，已被AAAI 2027录用并开源代码，显著降低跨模型与跨试验方差。",
+      "top_weakness": "当前可检视正文片段止于第4页，尚未核验完整实验章节中的交易成本/滑点假设、经典因子模型对比及GitHub仓库端到端回测脚本与活跃度细节。",
+      "critical_blockers": [
+        "配置不一致（轻度，易修复）：config.yaml 指定 model.code 为 gpt-5.3-codex，但 sandbox/template_a/config/models.json 仅定义了 gpt-5 与 gpt-5.2，直接启动将触发 ValueError。",
+        "API 接口绑定：agent.py 强绑定 OpenAI Responses API（client.responses.create），使用 Claude/Gemini 等论文基座模型需自备兼容代理或改写客户端。",
+        "数据与基线缺失：仓库未附带 CSI 300/S&P 500 历史数据（含新闻与财报）及论文 Table 2 中的外部基线对比脚本，需自行准备数据并复现基线。",
+        "指标实现偏差：backtest.py 硬编码 risk_free_rate = 0.0016（0.16%，注释误写为 1.6%）且固定 D=252，与论文附录（CSI 300: 1.25%, D=243；S&P 500: 3.81%, D=252）不一致；main.py 第 475 行 Miner 日志周期硬编码为 0。"
+      ],
+      "reproduction_cost_estimate": "高（完整配置无需本地 GPU，但按默认 config.yaml（150 周期 × 5 Agent × 最高 25 轮）单次全量运行理论上限达 18,750 次 LLM Responses API 调用，叠加周期摘要与长上下文，按 models.json 定价预计单次全量 $50-$300+；复现论文 10 次重复试验×双市场×多模型成本显著更高。建议先缩减至 10-20 周期、1 个 Miner 进行冒烟测试，预计 $5-$20）",
+      "lookahead_bias_risk": "中（论文对股票代码做了匿名化且数据读取层限制 date <= current_date，但主回测区间 2024.01-2026.02 早于所用 2026 年前沿基座模型的知识截止期，且输入包含真实日期与含美联储等权威信源的金融新闻，仍存在宏观事件与市场制度的预训练记忆泄露风险；此外论文未说明成分股列表是否剔除生存者偏差。建议在 2026.06+ 严格样本外窗口复测）"
+    },
+    {
+      "rank": 3,
+      "title": "AlphaPareto: Formulaic Alpha Discovery with LLM-Guided Multi-Objective Reinforcement Learning",
+      "doi": "10.48550/arXiv.2609.34188",
+      "year": 2026,
+      "venue": "arXiv.org",
+      "discovery_method": "semantic_search",
+      "source_report": null,
+      "quality_score": 60,
+      "feasibility_score": 74,
+      "combined_score": 67,
+      "repo_status": "found",
+      "repo_url": "https://github.com/BiQiBaoWinner/AlphaPareto",
+      "top_strength": "发表于 NeurIPS 2026，创新性地将 LLM 语义编码与 Pareto 正则化多目标强化学习结合，从理论上将非平稳因子挖掘 MDP 转化为条件平稳的多目标 MDP。",
+      "top_weakness": "采用单 Agent 架构而非 Multi-Agent 系统，且作为 2026 年最新发布的 arXiv 论文尚缺乏可查证的 GitHub Stars 与引用反馈，同时摘要节选外实验细节（如交易成本、滑点与经典因子模型对比）未在可读片段中完全核实。",
+      "critical_blockers": [
+        "高算力门槛（完整复现论文全部表格）：附录 K 披露单次训练需 1× RTX PRO 6000 (96GB VRAM) + 64 CPU workers 运行 7–8 小时，主对比/缩放/消融共 5,280 GPU-hours",
+        "论文与代码存在多处配置不一致：README 下载目录为 cn_data_2024h1 而 scripts/rl.py 指向 cn_data_rolling；config.py 注释了 Sign/Rank 且 DELTA_TIMES 为 [1,5,10,20,40]（论文表 5 为 {10,20,30,40,50}）；default_steps 亦有差异",
+        "依赖与环境小缺陷：AlphaPareto/requirements.txt 未列出 requests（llm_features.py 导入）、无 Dockerfile、cuda:0 硬编码，且 linear_alpha_pool.py:267 异常分支引用未定义变量 e；scripts/rl.py:413 存在 fire.Fire(main(...)) 误用",
+        "组合回测脚本未定位：因工具调用预算限制，未能在仓库中核验附录 G 描述的月频 Top-50 组合回测脚本（IC/RRE/PFS/DH 评估脚本已确认完整）"
+      ],
+      "reproduction_cost_estimate": "低 API 成本 / 中-高本地算力（AlphaPareto 本体仅使用 Ollama 本地冻结模型如 qwen-embed:4b，LLM API 费用约 $0；但需至少 1 张大显存 GPU，单次运行约 7–8 GPU-hours；若复现 AlphaAgent/RD-Agent 基线则需额外 DeepSeek API 预算）",
+      "lookahead_bias_risk": "低（AlphaPareto 仅向冻结 LLM 输入匿名数学因子表达式与权重 JSON，不含股票代码、日期或历史新闻，LLM 直接记忆行情泄露风险低；但测试期 2024/07–2025/06 与 Qwen-Embedding-4B / DeepSeek-R1 预训练时间窗口存在部分重叠，且 Qlib 成分股与 20 日前瞻标签 real_end_time 在迁移到 ETF/实盘时需严格核查生存者偏差与样本外重测）"
+    },
+    {
+      "rank": 4,
+      "title": "AlphaAgent: LLM-Driven Alpha Mining with Regularized Exploration to Counteract Alpha Decay",
+      "doi": "10.1145/3711896.3736838",
+      "year": 2025,
+      "venue": "Knowledge Discovery and Data Mining",
+      "discovery_method": "report_body",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 66,
+      "feasibility_score": 68,
+      "combined_score": 67,
+      "repo_status": "found",
+      "repo_url": "https://github.com/RndmVariableQ/AlphaAgent",
+      "top_strength": "发表于 KDD 2025 且已获得 96 次引用及头部券商金工研报关注，创新性引入 AST 原创性与复杂度正则化以及假设-因子语义对齐机制，在跨市场（中证 500 与标普 500）四年牛熊周期中验证了抗衰减能力。",
+      "top_weakness": "当前可获取元数据与摘要中未附带开源代码仓库或工程复现细节，且缺乏对交易成本/滑点假设及经典因子模型对比的明确披露。",
+      "critical_blockers": [
+        "论文与当前仓库存在重大版本漂移：KDD 2025 论文描述的是 CSI 500/S&P 500 上的三智能体（Idea/Factor/Eval）+ AST 相似度/复杂度正则化框架，而 GitHub main 分支已重构为面向 A 股 CSI 1000 的单 AgentScope FactorMiner + 截面相关去重框架，无法直接复现论文 Table 2。",
+        "论文 PDF 共 10 页且无 Appendix，缺失原始三智能体 Prompt 模板及关键超参（alpha_1..3, beta_1..3）具体取值。",
+        "当前仓库仅含因子截面指标评估（IC/ICIR/RankIC/MLS-FMB），缺少论文中报告 AR/IR/MDD 的组合层回测脚本与对比基线代码。"
+      ],
+      "reproduction_cost_estimate": "低至中（无需本地 GPU，纯 LLM API + CPU Numba/Pandas。单次仓库默认 AgentScope 会话约 10-50 次调用、预计 $0.5-$5；完整复现论文 20 trials × 5 rounds 实验预计需 200-600+ 次推理模型调用，使用 DeepSeek-R1/o1 约 $10-$80）",
+      "lookahead_bias_risk": "中（论文回测窗口为 2021-01-01 至 2024-12-31，早于 DeepSeek-R1（2025）与 OpenAI-o1 的知识截止日期，存在潜在市场机制/热门因子记忆泄露风险；此外仓库 submit 去重在 train-start~val-end 全区间计算且 eval_factor 先在全量 panel 求值再切片，尽管时序算子向后计算，仍建议严格隔离样本外（2025+）重测并核查成分股生存者偏差）"
+    },
+    {
+      "rank": 5,
+      "title": "FactorMiner: A Self-Evolving Agent with Skills and Experience Memory for Financial Alpha Discovery",
+      "doi": "10.48550/arXiv.2602.14670",
+      "year": 2026,
+      "venue": "arXiv",
+      "discovery_method": "report_reference",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 43,
+      "feasibility_score": 84,
+      "combined_score": 64,
+      "repo_status": "found",
+      "repo_url": "https://github.com/minihellboy/factorminer",
+      "top_strength": "被 KDD '26 录用，由清华 SIGS、鹏城实验室及港中深金融研究院团队提出，创新性地将模块化 Skill、经验记忆与 Ralph Loop 结合用于解决因子库膨胀下的高相关性冗余问题。",
+      "top_weakness": "未确认 FactorMiner 自身的公开开源代码仓库，且受限于工具返回的 PDF 节选范围，无法核实完整的样本外回测、交易成本假设及经典因子模型对比细节。",
+      "critical_blockers": [
+        "非运行阻断但影响 1:1 数值对齐：原论文 CSI300/500/1000 及 Binance 10 分钟高频数据集未随仓库打包，需自备行情数据。",
+        "仓库中 alpha101_classic/alpha101_adapted 为部分目录，gplearn/alphaforge_style/alphaagent_style 为代理实现（proxy），严密复现 Table 1 需自行接入完整外部基线。",
+        "论文正文使用 Gemini 3.0 Flash，而仓库默认配置为 gemini-2.0-flash，且默认 max_iterations: 0 无自动调用上限（建议运行时显式传入 -n 参数控制预算）。"
+      ],
+      "reproduction_cost_estimate": "低（默认 NumPy/Bottleneck 可纯 CPU 运行，无需 GPU；单次挖满 110 个因子在 batch_size=40 下通常约需 10-50 次 LLM API 调用，使用 Flash/DeepSeek 等模型且开启 prompt caching 时预计 $0.5-$5；若启用 DeepSeek thinking max_tokens=393216 或不设 -n 上限则费用会上升）",
+      "lookahead_bias_risk": "中（论文主实验训练 2024、测试 2025 并使用较新的 Gemini 3.0 Flash，时间窗口早于/重叠于模型发布；但因系统仅基于数值 OHLCV 算子生成公式树而非直接读取股票代码或新闻，直接知识泄露风险低于文本/交易 Agent，且表 4 补测了 2026-01~03 样本外表现。需注意自建数据时应使用成分股 point-in-time 列表避免生存者偏差）"
+    },
+    {
+      "rank": 6,
+      "title": "Navigating the Alpha Jungle: An LLM-Powered MCTS Framework for Formulaic Factor Mining",
+      "doi": "10.48550/arXiv.2505.11122",
+      "year": 2025,
+      "venue": "arXiv",
+      "discovery_method": "report_body",
+      "source_report": "20260623_东吴证券_金工专题报告：深度学习系列之四-从人工写因子到AI写因子-LLM-MCTS驱动的可解释因子迭代框架.pdf",
+      "quality_score": 42,
+      "feasibility_score": 76,
+      "combined_score": 59,
+      "repo_status": "found",
+      "repo_url": "https://github.com/gaussleescorpio/alphamcts",
+      "top_strength": "由清华交叉信息研究院团队提出，将回测定量反馈与频繁子树规避机制融入 LLM+MCTS 公式化因子搜索，并已被东吴证券等头部券商金工团队作为核心方法论进行本地化扩展与实践。",
+      "top_weakness": "目前仍为 arXiv 预印本且未提供可复现的开源代码仓库，同时受限于可读摘要范围，无法确认完整实证中是否纳入交易成本、滑点及经典因子模型对比。",
+      "critical_blockers": [
+        "论文正文及附录未提供官方作者 GitHub 链接；当前定位的 gaussleescorpio/alphamcts 为非官方第三方复现仓库（1 star），无 Dockerfile。",
+        "仓库真实 LLM 后端仅实现 cursor-sdk（依赖 CURSOR_API_KEY 且忽略 temperature 参数），若复现论文所用的 GPT-4.1 / Gemini-2.0-flash-lite / DeepSeek-v3 需自行补充轻量级 OpenAI 兼容客户端适配器。",
+        "仓库未包含 Qlib 适配器及非 LLM 对比基线（GP/DSO/AlphaGen/AlphaForge/RiskMiner/AlphaAgent），且缺少 Refinement Suggestion 的官方逐字 Prompt。"
+      ],
+      "reproduction_cost_estimate": "中（无需 GPU，纯 LLM API + CPU 即可运行；据论文 Table 8，单次在 CSI 300 挖掘 100 个因子约耗时 1.94–6.91 小时，消耗约 2,400–3,300 万总 Tokens，API 费用约 $3.52–$68.69：Gemini-2.0-flash-lite 约 $3.52、DeepSeek-v3 约 $7.93、GPT-4.1 约 $68.69，含云端 48 核 CPU 服务器总计 $7.54–$74.40）",
+      "lookahead_bias_risk": "中（论文 A 股回测测试期为 2021-01 至 2024-11、美股 S&P500 为 2016-01 至 2020-10，均早于 GPT-4.1/DeepSeek-v3/Gemini-2.0 知识截止日；但 LLM 仅生成抽象量价符号公式而不输入股票代码或新闻，且附录 H Table 5 做过直出因子泄漏对照实验，GPT-4.1 RankIC=0.0242 远低于 MCTS 的 0.0714；仍需注意候选公式在训练集上挑最佳参数集的选择偏误，建议在 2025+ 严格样本外 ETF 数据重测）"
+    },
+    {
+      "rank": 7,
+      "title": "CosmosAlpha: Multi-Relational Graph Search with Pareto-Guided Exploration for LLM-Driven Alpha Mining",
+      "doi": "10.48550/arXiv.2611.04555",
+      "year": 2026,
+      "venue": "arXiv",
+      "discovery_method": "github_ecosystem",
+      "source_report": null,
+      "quality_score": 45,
+      "feasibility_score": 70,
+      "combined_score": 58,
+      "repo_status": "found",
+      "repo_url": "https://github.com/wzhmtldswz/CosmosAlpha",
+      "top_strength": "创新性地引入融合血缘关系、表达式结构相似度与截面暴露相关性的多关系因子图，并结合 Graph Flow 与 Pareto 多目标引导搜索显著优于受控 MCTS 基线且已开源代码。",
+      "top_weakness": "目前仍为未经过同行评审的 arXiv 预印本，开源仓库尚缺乏高热度社区验证，且公开正文节选中未体现交易成本/滑点假设与经典多因子模型对比。",
+      "critical_blockers": [
+        "静态源码深查受限：本次审计环境中 read_github_file 对该仓库全部路径（含已确认存在的 README.md）均返回 not_found，无法逐行核验 src/cosmosalpha/llm/prompts.py、因子计算引擎及回测脚本内部是否存在 TODO/占位符或与附录的细微差异（因此在未直接核验 .py 正文的情况下对可行性评分做保守封顶）。",
+        "单次运行延迟较高且依赖特定闭源/托管模型：附录 C.4 报告 DeepSeek-V4-Flash 在 100 次扩展预算下平均累计 LLM 调用耗时约 6.17 小时（约 3.98M tokens）；部分第三方 OpenAI 兼容接口可能不支持论文默认的 DeepSeek-V4-Flash / GPT-5.6-Sol / Kimi K3 或 JSON mode + Reasoning 档位参数。"
+      ],
+      "reproduction_cost_estimate": "中低（无需 GPU，仅需 CPU 运行 LightGBM/Qlib 与 OpenAI 兼容 LLM API；据附录 C.4 与 Table 23，单次 Graph 实验约 680 次调用、3.98M tokens（1.56M 输入 + 2.41M 输出），DeepSeek 类模型预计 $2-$15/次，若使用 GPT-5.6-Sol 等高价闭源模型约 $10-$40+/次，累计调用耗时约 2.2-6.9 小时；若完整复现 3 次独立实验及 5 个滚动窗口则总成本放大约 8-10 倍）",
+      "lookahead_bias_risk": "中（量化数据与回测切分规范：挖掘/训练期 2010-2019、验证期 2019-2020、样本外测试期 2021-2025，含历史成分股 point-in-time 掩码、t+1 开盘成交及 0-20bps 成本回放；但论文所用 DeepSeek-V4-Flash/GPT-5.6-Sol/Kimi K3 等 2026 年模型预训练知识覆盖整个 2010-2025 周期，且 LLM 已知研究域为 CSI 300/500，仍存在将 2020-2025 年间已发表 A 股因子文献经验隐式引入搜索空间的潜在知识泄露风险，建议在 2026+ 纯样本外重测）"
+    },
+    {
+      "rank": 8,
+      "title": "Automate Strategy Finding with LLM in Quant investment",
+      "doi": "10.48550/arXiv.2409.06289",
+      "year": 2024,
+      "venue": "Conference on Empirical Methods in Natural Language Processing",
+      "discovery_method": "semantic_search",
+      "source_report": null,
+      "quality_score": 81,
+      "feasibility_score": 35,
+      "combined_score": 58,
+      "repo_status": "found",
+      "repo_url": "https://github.com/kouzhizhuo/Automate-Strategy-Finding-with-LLM-in-Quant-investment",
+      "top_strength": "高度契合方向锚点，完整构建了从 LLM 种子因子挖掘、多智能体市场状态评估到动态权重优化的端到端框架，公开代码仓库且引用量达 54（发表于 EMNLP）。",
+      "top_weakness": "当前可获取摘要与正文节选中未明确核实交易成本/滑点建模、与经典因子模型（如 Fama-French）的对比检验以及开源代码的数据管道端到端可复现细节。",
+      "critical_blockers": [
+        "官方 GitHub 仓库静态核验受阻：虽定位到 kouzhizhuo/Automate-Strategy-Finding-with-LLM-in-Quant-investment（83 Stars），但 inspect_github_repo 与 read_github_file 均返回 not_found，无法确认其核心 LLM Prompt、因子计算及回测脚本是否真实完整或为空壳占位代码",
+        "论文关键复现细节缺失：仅提供 A.7 示例 Prompt（未披露 LLM.Filter/Categorize/GenerateAlphas/CSA/RPA 完整 Prompt），未明确具体 LLM 模型版本、Temperature、音频/视频/图像五模态数据管线与获取来源",
+        "回测指标口径存在明显异常：第 6 页 SSE50 回测报告 Sharpe 为 0.287，而第 8 页 Table 9/10 敏感性分析报告 Sharpe 高达 11.39 与 13.33，第 7 页报告 H1 2022 标普 500 基准收益为 -44.22%，复现对标困难",
+        "附录 A.7 存在时间窗口重叠隐患：测试说明要求使用 2023 年前 4 个季度财报预测 SSE50 在 2023 年最后一个季度表现，存在潜在未来信息泄露"
+      ],
+      "reproduction_cost_estimate": "中（权重门控网络仅 10 个隐层节点，无需 GPU；仅文本/数值财报路径预计需数十至百美元级 LLM API 调用，但若按论文声称处理音视频及图表五模态全量指数成分股数据，多模态 API 成本将显著上升）",
+      "lookahead_bias_risk": "高（2024 年 9 月提交的论文使用 GPT 类模型回测 2021-2024.01 的 SSE50/CSI300/SP500 行情并直接输入公司名称与财报，回测期早于 LLM 知识截止日期；同时附录 A.7 存在用 2023 年前四季度财报预测当年最后一季度的窗口重叠，且未说明财报公告时点对齐与指数成分股生存者偏差处理）"
+    },
+    {
+      "rank": 9,
+      "title": "AlphaDiverse: Post-Training Local Quantitative Research Agents for Diverse Exploration in Alpha Factor Mining",
+      "doi": "10.48550/arXiv.2609.29014",
+      "year": 2026,
+      "venue": "arXiv.org",
+      "discovery_method": "semantic_search",
+      "source_report": null,
+      "quality_score": 44,
+      "feasibility_score": 68,
+      "combined_score": 56,
+      "repo_status": "found",
+      "repo_url": "https://github.com/FtShare-Lab/AlphaDiverse",
+      "top_strength": "首创结合两级多样性探索、SFT 与联合 GRPO 后训练本地多智能体进行 Alpha 因子挖掘，并通过严格的内外期分离避免测试集调优。",
+      "top_weakness": "目前为刚发布的 arXiv 预印本且未开源代码仓库或社区验证反馈，同时因可读摘要截断至第 4 页未能核实交易成本假设及经典因子模型对比细节。",
+      "critical_blockers": [
+        "部分开源：仓库仅实现论文第 2.1 节研究智能体闭环，不包含第 2.2–2.3 节的 SFT 数据构造、joint GRPO 后训练源码及微调后的 Qwen3.8-27B LoRA 权重（README 称后续仅计划以 API 形式提供）。",
+        "算力门槛高（仅针对完整复现后训练阶段）：论文附录 C.4 指出 LoRA SFT + joint GRPO 训练使用 8×H200 GPU 集群，并需预先采集 72 次多 API 研究轨迹。",
+        "缺少数据下载与预处理管线：仓库要求用户自行准备含日频/分钟频特征、O2O 超额收益标签与逐日历史成分股的 Parquet 面板。",
+        "回测未计交易成本：论文附录 C.2 明确说明报告组合收益为费前（gross of trading costs）口径。"
+      ],
+      "reproduction_cost_estimate": "运行开源智能体闭环（低）：单市场 20 轮约 1.0–1.3M 输入 + 0.08–0.53M 输出 tokens，API 费用约 $2.19–$7.28/次（无需 GPU），本地 Qwen3.8-27B 推理约 1.44 H200 GPU-hours。完整复现论文后训练（极高）：需约 72 次 API 轨迹采集（约 $160–$520）及 8×H200 GPU 训练集群（GRPO 阶段共约 13.96M tokens）",
+      "lookahead_bias_risk": "低（外层留出测试窗口为 2026 年 1–8 月，内层研究与外层评估严格隔离且含标签重叠清除；LLM 输入仅含因果量价特征及机制元数据，不含股票代码与新闻。潜在注意：若所使用的 2026 年闭源大模型或 Qwen3.8-27B 截止日期覆盖 2026 上半年，仍存在轻微宏观记忆风险，且历史成分股无生存者偏差需用户自备面板保障）"
+    },
+    {
+      "rank": 10,
+      "title": "AlphaSchema: Exploring the Space of Trading Semantics for LLM-Based Alpha Mining",
+      "doi": "10.48550/arXiv.2607.26642",
+      "year": 2026,
+      "venue": "arXiv.org",
+      "discovery_method": "semantic_search",
+      "source_report": null,
+      "quality_score": 22,
+      "feasibility_score": 86,
+      "combined_score": 54,
+      "repo_status": "found",
+      "repo_url": "https://github.com/JingyangYi/AlphaSchema",
+      "top_strength": "提出显式交易语义 Schema 空间并将探索与代码实现解耦，配合代理模型指导搜索并在中国股市验证了跨 LLM 的稳健性。",
+      "top_weakness": "缺乏开源代码仓库、工程实现细节与作者机构信息，且当前可读摘要未披露样本外检验、交易成本假设或经典因子基准对比。",
+      "critical_blockers": [
+        "非阻断缺口：开源仓库仅包含单因子挖矿核心与 IC/RankIC 后端，未包含论文 Table 1 的下游 LightGBM 因子合成器、Qlib Top50/Drop5 组合回测脚本、Baseline（Alpha158/RD-Agent/QuantaAlpha 等）及 +FUNDAMENTAL 扩展 schema 文件。",
+        "细节差异：仓库 backend.py 默认使用 close.shift(-5)/close-1 作为前瞻收益标签，而论文 Appendix A 使用 Ref(close,-6)/Ref(close,-1)-1，且论文组合调度使用指数衰减公式而仓库配置为分段阶梯调度。"
+      ],
+      "reproduction_cost_estimate": "低（仅需 OpenAI 兼容 LLM API，无需 GPU；按论文 80 轮 × 16 计划 = 1,280 计划、DeepSeek-V4-Flash 约 30% 触发 1 次修复估算，单次完整实验约 1,660 次调用，预计 $1-$10；若换用 GPT-5.4 / Claude Opus 4.6 预计 $20-$80）",
+      "lookahead_bias_risk": "低-中（虽 2023-2025 测试窗早于部分 2026 模型截止期，但 LLM 仅接收抽象语义 JSON 并生成通用 pandas 函数而不接触股票代码/历史行情/新闻，大幅降低记忆泄露风险；代码层兼具 AST 静态检查与 80% 前缀不变性动态检测。需留意 backend.py 默认 close-to-close 标签、无交易成本及缺乏时变点对点成分股防生存者偏差机制，建议 ETF 实盘复现改用次日 open-to-open 标签并加入费率）"
+    },
+    {
+      "rank": 11,
+      "title": "AlphaLogics: A Market Logic-Driven Multi-Agent System for Scalable and Interpretable Alpha Factor Generation",
+      "doi": "10.48550/arXiv.2603.20247",
+      "year": 2026,
+      "venue": "arXiv",
+      "discovery_method": "report_reference",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 41,
+      "feasibility_score": 45,
+      "combined_score": 43,
+      "repo_status": "not_found",
+      "repo_url": null,
+      "top_strength": "创新性地将市场逻辑（Market Logic）作为显式、可编译、可迭代优化的研究对象，构建了逻辑提取—因子生成—逻辑演化闭环，并在中美双市场样本外扣费回测中取得显著超额收益（CSI 500 年化超额 16.72%、IR=1.53，S&P 500 年化超额 13.75%、IR=1.27）。",
+      "top_weakness": "当前为 arXiv 预印本且未附带开源代码仓库链接（复现门槛较高），同时可见正文摘录中未明确证实是否与 Fama-French 等经典多因子定价模型进行直接基准对比。",
+      "critical_blockers": [
+        "无公开 GitHub 仓库，仅文档披露完整 Prompts，需从零复现（检索到的 sjkncs/alphalogics-reproduction 为无 LLM 调用、无 Prompt 的第三方合成数据玩具脚本，非论文匹配代码库）",
+        "确定性编译器 Γ = COMPILE(H_struct) 仅在 Appendix A.4 给出单个示例，完整的谓词类型到 DSL 算子族与参数约束映射规则表未公开",
+        "关键控制流与 LLM 超参数缺失：未披露 temperature、max_candidates 具体值、DSL 校验失败最大重试次数及长上下文（H_hist/E_hist/fb_hist）截断策略",
+        "未披露 CSI 500/S&P 500 数据清洗与成分股 Point-in-Time 处理细节、停牌/涨跌停过滤规则以及“top-outside”策略的具体调仓频率与仓位权重规则"
+      ],
+      "reproduction_cost_estimate": "中低（无需多卡 GPU；初始市场逻辑挖掘需处理 Alpha101/191/158/360 共 810 个因子×3 Agent≈2,430 次调用，单市场 20 trials×5 轮进化约 1,000–2,000 次调用；采用 GPT-3.5-turbo / DeepSeek-V3 / Gemini-2.5-Flash 预计 $5–$30）",
+      "lookahead_bias_risk": "中（测试区间 2021.01–2024.12 早于 DeepSeek-V3.1、Gemini-2.5-Flash 与 o3-mini 的知识截止期；虽仅输入匿名 OHLCV 变量与抽象逻辑、未直接输入股票代码或新闻，仍存在宏观行情风格先验泄露风险，且未说明成分股是否采用 Point-in-Time 以排除生存者偏差，建议在 2025+ 样本外重测）"
+    },
+    {
+      "rank": 12,
+      "title": "Look-Ahead-Bench: a Standardized Benchmark of Look-ahead Bias in Point-in-Time LLMs for Finance",
+      "doi": "10.48550/arXiv.2601.13770",
+      "year": 2026,
+      "venue": "arXiv",
+      "discovery_method": "report_body",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 26,
+      "feasibility_score": 48,
+      "combined_score": 37,
+      "repo_status": "found",
+      "repo_url": "https://github.com/benstaf/lookaheadbench",
+      "top_strength": "首次通过双时期（样本内/样本外）Alpha Decay指标结合真实交易工作流标准化量化评估金融LLM与Point-in-Time模型的前视偏差，并开源了基准代码。",
+      "top_weakness": "回测股票池仅涵盖5只美股大型科技股且时间跨度较短（各6个月），缺乏交易成本/滑点假设及经典因子模型（如Fama-French）对比，且部分被测PiT模型为闭源商业模型。",
+      "critical_blockers": [
+        "核心对比模型 Pitinf-Small/Medium/Large 为 PiT-Inference 的闭源商业专有模型，无公开权重与透明定价，完整复现 Table 1 存在 API 获取门槛。",
+        "本次静态审计中 inspect_github_repo 与 read_github_file 对所有仓库（含 benstaf/lookaheadbench、benstaf/aihedgefund_lookaheadbench 与 virattt/ai-hedge-fund）均返回 not_found，未能完成真实源码、Prompts、依赖清单与回测脚本的静态核验。",
+        "论文正文及元数据无附录（appendix_pages 为空），未公开 Agent Prompt、LLM 超参（temperature/max_iterations）、智能体调仓频率与交易成本假设；且主链接仓库标注为 TypeScript，实际 Python 复现入口疑似分散在配套仓库 aihedgefund_lookaheadbench。"
+      ],
+      "reproduction_cost_estimate": "中-高（开源模型分支仅需 LLM API，5 标的×两个 6 个月窗口在多智能体架构下若按高频/日频调用可能产生数千至数万次调用，API 预计 $10-$100；本地部署 Llama 3.1 70B 则需多卡 GPU；完整复现 Pitinf 专有模型还需额外商业订阅/API 预算）",
+      "lookahead_bias_risk": "高（本文专门量化前视偏差并实证标准 LLM 在 P1 窗口 2021-04 至 2021-09 存在严重记忆泄露，Alpha Decay 达 -15.25pp 至 -21.77pp；同时使用真实股票代码无匿名化且 5 只科技股标的池存在事后选择/幸存者偏差；此外以 2024 年下半年作为 P2 样本外窗口时，需警惕 DeepSeek 3.2 及更新模型自身知识截止期覆盖 2024 年导致 P2 亦被污染，建议切换至 2025+/2026+ 样本外重测）"
+    },
+    {
+      "rank": 13,
+      "title": "From Flat to Hierarchical: Evolving Tree-structured Thoughts for Fine-grained Alpha Mining",
+      "doi": "10.48550/arXiv.2508.16334",
+      "year": 2025,
+      "venue": "arXiv",
+      "discovery_method": "report_body",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 28,
+      "feasibility_score": 38,
+      "combined_score": 33,
+      "repo_status": "not_found",
+      "repo_url": null,
+      "top_strength": "提出层次化树结构思维表示与对应进化算子以缓解扁平文本的位置偏置，并在中美四个真实股票市场数据集上验证了相对传统方法与 LLM-EA 基线的搜索效率与因子表现优势。",
+      "top_weakness": "目前仅为 arXiv 预印本且未见项目自身开源代码仓库（所检出链接为第三方基线 gplearn），同时返回的正文摘录止于第 3.2 节，缺乏完整 Prompt/参数细节及交易成本、滑点、样本外回测与经典因子模型对比等实证细节。",
+      "critical_blockers": [
+        "无公开 GitHub 仓库，仅文档披露核心树演化 Prompts，需从零复现全部工程代码（包括演化调度器、ASCII 树解析、Python 沙箱与回测模块）",
+        "附录 G.2 缺失关键的 Thought-to-Code（树思想转可执行代码）Prompt 模板及初始化示例 {seed_tree}",
+        "缺失核心控制流超参数与容错机制：种群规模 N、算子概率 (pR, pI, pF)、停止条件/迭代轮数、LLM temperature 及非法代码验证重试策略未见明确值",
+        "正文特征定义（vwap）与 System Prompt 叶子节点约束（amount）存在字段不一致，复现时需自行对齐"
+      ],
+      "reproduction_cost_estimate": "低至中（无需本地 GPU；原文对比表 Table 4 的 TreEvo Token 成本在截断页中不可见，按典型 N=10-20、10-20 轮估算单次单数据集运行约 220-840 次 LLM API 调用，DeepSeek V3/Qwen3-Max 约 $1-$10，若跑满 4 数据集×5 次重复使用闭源旗舰模型预计 $20-$80+）",
+      "lookahead_bias_risk": "中（论文测试集为 2021/01/01-2024/01/01，早于实验所用 Qwen3-Max、DeepSeek V3、Gemini 3 Pro、GPT-5.1 的知识截止日期，虽通过量价公式生成且 Prompt 禁止 return_t+1/close_t+1 等显式未来信息，但仍存在潜在的因子风格事后记忆泄露风险；此外因无代码无法核查指数成分股生存者偏差及手续费/滑点细节）"
+    },
+    {
+      "rank": 14,
+      "title": "Cognitive Alpha Mining via LLM-Driven Code-Based Evolution",
+      "doi": "10.48550/arXiv.2511.18850",
+      "year": 2025,
+      "venue": "Annual Meeting of the Association for Computational Linguistics",
+      "discovery_method": "semantic_search",
+      "source_report": null,
+      "quality_score": 52,
+      "feasibility_score": 0,
+      "combined_score": 26,
+      "repo_status": "not_found",
+      "repo_url": null,
+      "top_strength": "研究方向与多智能体量化 Alpha 挖掘高度契合，创新性地将代码级因子表示、进化搜索、七层智能体层级与多智能体质量审查相结合，并由港大计算与数据科学学院及中国移动九天研究院团队完成且标注发表于 ACL。",
+      "top_weakness": "未提供作者自身开源代码仓库且缺乏可验证的社区 Stars/复现反馈，同时受限于 OA 工具仅返回前 3 页摘录，无法核实第 4 节具体的交易成本/滑点假设、样本外回测细节及经典因子模型对比。",
+      "critical_blockers": [
+        "Evaluation runtime error: [WinError 10054] 远程主机强迫关闭了一个现有的连接。"
+      ],
+      "reproduction_cost_estimate": "",
+      "lookahead_bias_risk": ""
+    },
+    {
+      "rank": 15,
+      "title": "Alpha-GPT 2.0: Human-in-the-Loop AI for Quantitative Investment",
+      "doi": "10.48550/arXiv.2402.09746",
+      "year": 2024,
+      "venue": "arXiv",
+      "discovery_method": "report_reference",
+      "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+      "quality_score": 22,
+      "feasibility_score": 26,
+      "combined_score": 24,
+      "repo_status": "found",
+      "repo_url": "https://github.com/parthmodi152/alpha-gpt",
+      "top_strength": "由 HKUST 与 IDEA Research（Alpha-GPT 团队）提出，清晰设计了 Human-in-the-Loop 多智能体协同的 Alpha 挖掘、建模与分析三层闭环架构。",
+      "top_weakness": "本文为标记“Draft. Work in progress”的 arXiv 预印本（无开源代码、Prompt 模板或伪代码），且可读内容止于第 3 页系统架构描述，缺乏任何回测与定量实证验证。",
+      "critical_blockers": [
+        "无官方开源仓库：论文（4 页）未提供 GitHub 链接、附录、系统 Prompts、SOP、超参数或实验结果，仅检索到引用该论文的非官方社区半成品仓库 parthmodi152/alpha-gpt（另注：高星 imbue-bit/AlphaGPT 为无关的加密货币 DRL 因子项目）。",
+        "核心执行链路缺失（半成品/部分空壳仓库）：parthmodi152/alpha-gpt 仅含 3 个 RD-Agent 风格的 Prompt 与 LLM 调用封装，缺失生成代码执行沙箱、PyGAD 遗传规划、Zipline/Alphalens 回测及评估指标计算脚本，且 README 声明的 requirements.txt 与 main.py 均不存在。",
+        "Alpha-GPT 2.0 架构覆盖严重不足：完全缺失 Alpha Synthesis 层（10+ 主流 ML 模型批训练基准）及 Alpha Analysis 层（十亿级实体金融行为知识图谱与 Think-on-Graph 推理）。",
+        "存在阻断性工程缺陷：src/agent/graph.py 将非 BaseCheckpointSaver 子类的 AlphaGPTCheckpointer 直接传入 workflow.compile(checkpointer=...)；pyproject.toml 缺失 pandas/numpy/zipline/alphalens/pygad 等量化依赖；集成测试仍为 template 占位代码。"
+      ],
+      "reproduction_cost_estimate": "高（若仅跑通社区仓库现有单轮 3 节点 LLM 流程约 7 次 GPT-4o 调用，成本 <$0.5 且无需 GPU；但完整复现论文所述 3 层架构、20 轮 GP 搜索、10+ ML 模型批训练与十亿级实体金融知识图谱 Think-on-Graph 推理需企业级数据/图基础设施及大规模 API/算力投入）",
+      "lookahead_bias_risk": "无法确认（论文未披露任何回测时间窗口、数据集、实验结果或具体 LLM 版本，无法评估预训练知识泄露；社区仓库硬编码 gpt-4o 且无回测执行代码，若在 2024 年前历史行情上补齐回测需警惕潜在知识泄露风险）"
+    }
+  ],
+  "reports": [
+    {
+      "paper_title": "R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric Factors and Model Joint Optimization",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/microsoft/RD-Agent",
+      "quality_score": 96,
+      "feasibility_score": 84,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "透明度极高，论文附录与开源仓库均完整公开了五单元多智能体架构、Bandit 调度机制及核心 Prompt 模板。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 30-36, Appendix E",
+              "snippet": "Below, we provide the complete specification tuple for both factor and model optimization settings."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/experiment/prompts.yaml, Lines 1-33",
+              "snippet": "qlib_quant_background: |- ... qlib_factor_interface: |- ... calculate_{function_name}"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/components/coder/factor_coder/prompts.yaml, Lines 40-65",
+              "snippet": "evolving_strategy_factor_implementation_v1_system: |- ... {\"code\": \"The Python code as a string.\"}"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "核心执行链路完整且工程规范（MIT 协议、持续维护、支持 Docker/Conda），但存在依赖未锁版、依赖外部 ACR 镜像及 Bandit 指标键名尾随空格的小缺陷。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/app/qlib_rd_loop/quant.py, Lines 30-128",
+              "snippet": "class QuantRDLoop(RDLoop): ... direct_exp_gen ... coding ... running ... feedback"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/experiment/workspace.py, Lines 19-56",
+              "snippet": "qtde = QTDockerEnv() ... entry=f\"qrun {qlib_config_name}\" ... pd.read_csv(qlib_res_path"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "requirements.txt, Lines 10-32",
+              "snippet": "openai / litellm>=1.73 / numpy / pandas / pandarallel / tables"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": ".devcontainer/Dockerfile, Line 2",
+              "snippet": "FROM rdagentappregistry.azurecr.io/rd-agent-mle:20250623"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/proposal/bandit.py, Line 44",
+              "snippet": "arr = result.get(\"1day.excess_return_with_cost.annualized_return \", 0.0)"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "控制流与迭代停止条件显式透明，Bandit 调度与反思循环均已实现，仅论文实验超参与仓库默认值存在轻微差异。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 19, Appendix C.1",
+              "snippet": "temperature to 0.8 ... capped token usage at 4096 ... Co-STEER were capped at 10 iterations"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/oai/llm_conf.py, Lines 15-77",
+              "snippet": "chat_model: str = \"gpt-4-turbo\" ... max_past_message_include: int = 10 ... chat_temperature: float = 0.5"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/app/qlib_rd_loop/conf.py, Lines 148-152",
+              "snippet": "evolving_n: int = 10 ... action_selection: str = \"bandit\""
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/proposal/bandit.py, Lines 55-109",
+              "snippet": "class LinearThompsonTwoArm ... class EnvController"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "评估指标、交易成本与对比基线均为量化标准（IC/ICIR/Rank IC/ARR/IR/MDD/Calmar），基于 Qlib 流水线可直接在本地重算。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 23-24, Appendix C.4",
+              "snippet": "buy cost of 0.05%, a sell cost of 0.15%, and a minimum transaction fee of 5 CNY per trade."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/experiment/factor_template/conf_baseline.yaml, Lines 43-102",
+              "snippet": "class: TopkDropoutStrategy ... open_cost: 0.0005 / close_cost: 0.0015 ... SigAnaRecord ... PortAnaRecord"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/developer/factor_runner.py, Lines 46-61",
+              "snippet": "def deduplicate_new_factors ... return new_feature.iloc[:, IC_max[IC_max < 0.99].index]"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据入口与回测参数集中耦合于 Qlib 模板目录，替换本地 ETF 数据需完成数据格式转换并调整回测 YAML 配置。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/experiment/factor_data_template/generate.py, Lines 3-11",
+              "snippet": "qlib.init(provider_uri=\"~/.qlib/qlib_data/cn_data\") ... data.to_hdf(\"./daily_pv_all.h5\", key=\"data\")"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "rdagent/scenarios/qlib/experiment/factor_template/conf_baseline.yaml, Lines 2-60",
+              "snippet": "provider_uri: \"~/.qlib/qlib_data/cn_data\" / region: cn / market: &market csi300 / topk: 50"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 24, Appendix D.1",
+              "snippet": "For the NASDAQ 100, we adopt market-specific settings ... top 20 stocks ... transaction cost of 0.1%"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "无致命熔断项；需注意的次级工程问题：(1) rdagent/scenarios/qlib/proposal/bandit.py 第 44 行键名 \"1day.excess_return_with_cost.annualized_return \" 末尾多出一个空格，会导致 Bandit 奖励提取中 ARR 静默回退为 0.0；(2) Qlib 回测默认依赖 Docker（QTDockerEnv）或独立 Conda 环境，且 requirements.txt 大多数依赖未锁版本；(3) 论文正文默认配置与仓库默认值（temperature、embedding 模型）略有差异。"
+      ],
+      "adaptation_effort_estimate": "中（预计 0.5-1 天：需将本地 ETF 日线行情转为 Qlib 二进制格式及 daily_pv.h5 [datetime, instrument] MultiIndex 文件，并修改 conf_baseline.yaml 中的 market、benchmark、topk/n_drop、涨跌停阈值与费率）",
+      "reproduction_cost_estimate": "中（论文单次运行 6h-12h、约 23-44 轮实验且内层 Co-STEER 最多 10 次迭代，估算需 300-1,350 次 LLM 调用及若干 Embedding 调用；因附录 D.5 图 11 仅以图片呈现未能提取精确美元数，按 GPT-4o / o3-mini / o4-mini 定价估算单次 12h 联合实验约 $15-$80；硬件方面 R&D-Factor 仅需 CPU，R&D-Model/联合优化建议配置 1 张消费级或云端 GPU，无需论文中的 4×RTX A6000 即可完成单次复现）",
+      "lookahead_bias_risk": "低至中（主实验 CSI 300 测试集 2017-2020 及仓库默认日期均早于 GPT-4o/o4-mini 知识截止日，但论文附录 D.1 已补充 2024-01 至 2025-06 的 CSI 500 与 NASDAQ 100 样本外实验，其中 GPT-4o 截止日为 2023-10-01 完全早于测试期，o4-mini 截止日为 2024-06-01 仅与测试期前 5 个月重叠；复现时仍建议改用 2025+ 数据窗口，并对 LLM 生成的因子 Python 代码执行未来函数审计及排查指数成分股生存者偏差）"
+    },
+    {
+      "paper_title": "AlphaCrafter: Harnessing Multi-Agent Workflows for Cross-Sectional Quantitative Trading",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/NJU-LINK/AlphaCrafter",
+      "quality_score": 76,
+      "feasibility_score": 78,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文清晰定义了 Miner/Screener/Trader 架构与伪代码，仓库完整开源了全部 Agent System Prompts、Skill 规范及 TF-IDF 因子检索工具，但 Screener/Trader 的部分数值阈值主要靠 Prompt 软约束而非硬编码校验。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Algorithm 1",
+              "snippet": "for h = 1: IC,RankIC > 0.015, ICIR > 0.2"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/instructions/miner.py, Line 1",
+              "snippet": "You are a factor miner agent, designated as {miner_id}."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/skills/factor_mining.md, Line 36",
+              "snippet": "| 1 day | 1-day fwd return | > 0.015 | > 0.2 |"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "核心执行链路完整（main.py、agent.py、backtest.py、exchange_a.py 均为真实可执行代码）且提供 Docker 环境，但存在未锁定依赖版本、config.yaml 模型名与 models.json 不匹配及强绑定 OpenAI Responses API 等配置隐患。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "Dockerfile, Lines 49-59",
+              "snippet": "pip install --no-cache-dir openai python-dotenv"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/config.yaml, Line 7",
+              "snippet": "code: \"gpt-5.3-codex\""
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/sandbox/template_a/config/models.json, Lines 2-12",
+              "snippet": "\"gpt-5\": { ... \"gpt-5.2\": {"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/openai/agent.py, Lines 266-267",
+              "snippet": "self.client.responses.create(model=self.model_code,"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "迭代上限、周期数、记忆摘要压缩间隔与回测最大天数均明确可读，但 LLM API 调用未显式配置 temperature/seed 等采样超参，且 main.py 中 Miner 日志周期硬编码为 0，可能影响断点续跑。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/config.yaml, Lines 3-26",
+              "snippet": "count: 3 ... max_iterations: 25 ... max_cycles: 150"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/openai/agent.py, Line 467",
+              "snippet": "if iteration % self.summary_interval == 0:"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/toolkit/backtest.py, Lines 356-357",
+              "snippet": "if days >= 120: days = 120"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/main.py, Line 475",
+              "snippet": "self._log_workflow_entry(0, f\"miner_{miner_id}\","
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "评估指标（AR、SR、MDD、IC/ICIR 等）与基线均为量化标准且本地易重算，但仓库未附带论文中的外部基线脚本及原始数据集，且 backtest.py 无风险利率代码（0.0016）与注释（1.6%）及论文附录（1.25%/3.81%）存在明显偏差。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 16, Appendix B.2",
+              "snippet": "1.25% for the Chinese market ... 3.81% for the U.S."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/toolkit/backtest.py, Lines 257-258",
+              "snippet": "risk_free_rate = 0.0016 # (1.6%) annualized"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/sim/exchange_a.py, Line 47",
+              "snippet": "self.commission_rate = 0.0002"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据接口通过 sandbox/persistent 下的标准 CSV/JSON 文件解耦，get_stock_data.py 对缺失 PE/PS/PB/DYR 列有自动容错逻辑，替换本地 ETF 行情数据改动较小；若无新闻与财报数据需相应禁用/置空两个工具。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/sandbox/template_a/persistent/stock_data/template.csv, Line 1",
+              "snippet": "date,open,close,high,low,volume,change,pct_change"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphacrafter/agent/toolkit/get_stock_data.py, Line 65",
+              "snippet": "available_cols = [col for col in required_cols"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "配置不一致（轻度，易修复）：config.yaml 指定 model.code 为 gpt-5.3-codex，但 sandbox/template_a/config/models.json 仅定义了 gpt-5 与 gpt-5.2，直接启动将触发 ValueError。",
+        "API 接口绑定：agent.py 强绑定 OpenAI Responses API（client.responses.create），使用 Claude/Gemini 等论文基座模型需自备兼容代理或改写客户端。",
+        "数据与基线缺失：仓库未附带 CSI 300/S&P 500 历史数据（含新闻与财报）及论文 Table 2 中的外部基线对比脚本，需自行准备数据并复现基线。",
+        "指标实现偏差：backtest.py 硬编码 risk_free_rate = 0.0016（0.16%，注释误写为 1.6%）且固定 D=252，与论文附录（CSI 300: 1.25%, D=243；S&P 500: 3.81%, D=252）不一致；main.py 第 475 行 Miner 日志周期硬编码为 0。"
+      ],
+      "adaptation_effort_estimate": "低至中（预计 2-4 小时：按 template.csv 格式导出本地 ETF 日频 CSV，更新 config.yaml/models.json 模型配置与 date.json，并视情况屏蔽财报与新闻工具）",
+      "reproduction_cost_estimate": "高（完整配置无需本地 GPU，但按默认 config.yaml（150 周期 × 5 Agent × 最高 25 轮）单次全量运行理论上限达 18,750 次 LLM Responses API 调用，叠加周期摘要与长上下文，按 models.json 定价预计单次全量 $50-$300+；复现论文 10 次重复试验×双市场×多模型成本显著更高。建议先缩减至 10-20 周期、1 个 Miner 进行冒烟测试，预计 $5-$20）",
+      "lookahead_bias_risk": "中（论文对股票代码做了匿名化且数据读取层限制 date <= current_date，但主回测区间 2024.01-2026.02 早于所用 2026 年前沿基座模型的知识截止期，且输入包含真实日期与含美联储等权威信源的金融新闻，仍存在宏观事件与市场制度的预训练记忆泄露风险；此外论文未说明成分股列表是否剔除生存者偏差。建议在 2026.06+ 严格样本外窗口复测）"
+    },
+    {
+      "paper_title": "AlphaPareto: Formulaic Alpha Discovery with LLM-Guided Multi-Objective Reinforcement Learning",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/BiQiBaoWinner/AlphaPareto",
+      "quality_score": 60,
+      "feasibility_score": 74,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "架构与核心 Prompt 完全透明，论文附录与代码库实现高度一致（冻结本地 LLM 编码因子池 JSON + LSTM 融合 + MaskPPO）。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Pages 12-14, Appendix B",
+              "snippet": "[Role Definition] You are the Chief Investment Officer"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen/rl/llm_features.py, Lines 6-7, 23-92",
+              "snippet": "_DEF_MODEL = \"qwen-embed:4b\"; requests.post(resolved_endpoint)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen_llm/prompts/system_prompt.py, Lines 2-45",
+              "snippet": "EXPLAIN_WITH_TEXT_DESC = \"\"\"You are an expert quant"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "核心 RL 训练、因子计算与多目标求解代码链路完整可追踪（非空壳仓库），但缺乏 Dockerfile、依赖版本较旧且存在路径不一致与小缺陷。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/requirements.txt, Lines 7-13",
+              "snippet": "qlib==0.0.2.dev20; stable_baselines3==2.0.0; torch==2.0.1"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/scripts/rl.py, Lines 209, 232, 413",
+              "snippet": "initialize_qlib(\"~/.qlib/qlib_data/cn_data_rolling\")"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen/models/linear_alpha_pool.py, Lines 267-268",
+              "snippet": "except Exception: print(..., str(e)) # 未绑定变量 e"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Line 53",
+              "snippet": "target_dir ~/.qlib/qlib_data/cn_data_2024h1"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "最大表达式长度、因子池字节截断、Lambda 求解器与 RL 超参均公开，但论文附录与默认代码配置存在多处差异（算子集、时间窗、总步数与默认模型名）。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen/rl/env/wrapper.py, Line 20",
+              "snippet": "MAX_POOL_STATE_BYTES = 8192"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen/config.py, Lines 5, 8-19",
+              "snippet": "MAX_EXPR_LENGTH = 15; DELTA_TIMES = [1, 5, 10, 20, 40]"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen/models/linear_alpha_pool.py, Lines 214-218",
+              "snippet": "solve_lambda(batch_reward_vec, lr=0.01, steps=500)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 16, Appendix E Table 7",
+              "snippet": "cRRE 0.95; cPFS 0.93; cDH 0.80; Total step 250,000"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "IC 与四维目标（PPS/RRE/PFS/DH）指标代码完整且采用标准量化基线；但附录 G 所述的 Top-50 月频调仓回测脚本未能在本轮审计中定位核验。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen/rl/compute_metrics.py, Lines 64-73, 233-347",
+              "snippet": "def compute_batch_metrics(..., window_size=252, step_size=20)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 9, Table 2",
+              "snippet": "AlphaPareto: AV 58.92%, MDD -18.12%, IR 2.62, SR 2.59"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 17, Appendix G",
+              "snippet": "top 50 stocks; 15 basis points per side; SH.000001"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据加载通过 StockData 类与 QlibDataLoader 高度解耦，仅依赖 OHLCV+VWAP 6 个基础特征，替换本地 ETF 数据接口改动量较小。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/alphagen_qlib/stock_data.py, Lines 29-42, 78-86",
+              "snippet": "features = ['$' + f.name.lower() for f in self._features]"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "AlphaPareto/scripts/rl.py, Lines 236-248",
+              "snippet": "segments = [('2013-07-01', '2023-06-30'), ...]"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "高算力门槛（完整复现论文全部表格）：附录 K 披露单次训练需 1× RTX PRO 6000 (96GB VRAM) + 64 CPU workers 运行 7–8 小时，主对比/缩放/消融共 5,280 GPU-hours",
+        "论文与代码存在多处配置不一致：README 下载目录为 cn_data_2024h1 而 scripts/rl.py 指向 cn_data_rolling；config.py 注释了 Sign/Rank 且 DELTA_TIMES 为 [1,5,10,20,40]（论文表 5 为 {10,20,30,40,50}）；default_steps 亦有差异",
+        "依赖与环境小缺陷：AlphaPareto/requirements.txt 未列出 requests（llm_features.py 导入）、无 Dockerfile、cuda:0 硬编码，且 linear_alpha_pool.py:267 异常分支引用未定义变量 e；scripts/rl.py:413 存在 fire.Fire(main(...)) 误用",
+        "组合回测脚本未定位：因工具调用预算限制，未能在仓库中核验附录 G 描述的月频 Top-50 组合回测脚本（IC/RRE/PFS/DH 评估脚本已确认完整）"
+      ],
+      "adaptation_effort_estimate": "低-中（预计 0.5–1 天：核心特征仅需 Open/High/Low/Close/Volume/Vwap，重写或封装 alphagen_qlib/stock_data.py 为本地 ETF 格式并调整 c_override 与日期切分即可）",
+      "reproduction_cost_estimate": "低 API 成本 / 中-高本地算力（AlphaPareto 本体仅使用 Ollama 本地冻结模型如 qwen-embed:4b，LLM API 费用约 $0；但需至少 1 张大显存 GPU，单次运行约 7–8 GPU-hours；若复现 AlphaAgent/RD-Agent 基线则需额外 DeepSeek API 预算）",
+      "lookahead_bias_risk": "低（AlphaPareto 仅向冻结 LLM 输入匿名数学因子表达式与权重 JSON，不含股票代码、日期或历史新闻，LLM 直接记忆行情泄露风险低；但测试期 2024/07–2025/06 与 Qwen-Embedding-4B / DeepSeek-R1 预训练时间窗口存在部分重叠，且 Qlib 成分股与 20 日前瞻标签 real_end_time 在迁移到 ETF/实盘时需严格核查生存者偏差与样本外重测）"
+    },
+    {
+      "paper_title": "AlphaAgent: LLM-Driven Alpha Mining with Regularized Exploration to Counteract Alpha Decay",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/RndmVariableQ/AlphaAgent",
+      "quality_score": 66,
+      "feasibility_score": 68,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "仓库公开了完整可执行的单 AgentScope ReAct 挖掘 Prompt 与 DSL 算子框架，但当前 main 分支已大幅重构，与论文所述的三智能体（Idea/Factor/Eval）及 AST 正则化架构存在明显版本漂移，且论文无附录披露原始 Prompt。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Section 3.2.2",
+              "snippet": "ER(f,h) = beta1*S(f) + beta2*C(h,d,f) + beta3*log(1+|F_f|)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 6, Section 3.3",
+              "snippet": "Factor Agent... Eval Agent... closed-loop mechanism to continuously optimize"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/mining/prompts.py, Lines 18-28",
+              "snippet": "FACTOR_MINING_INTERFACE_PROMPT = \"\"\"你是一名量化研究自主智能体，专注于**A 股日频** alpha 因子"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/mining/agentscope_run.py, Lines 77-80",
+              "snippet": "Agent(name=\"FactorMiner\", system_prompt=system_prompt, model=_build_model(...))"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "代码库非空壳（141 个文件），核心 LLM 调用、DSL 求值与因子评估链路完整且依赖较新（Python>=3.11 + uv），但缺少 Dockerfile、硬编码清华镜像源，且默认数据依赖 Tushare Token 或百度网盘数据包。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 5-21",
+              "snippet": "requires-python = \">=3.11\" ... mining = [\"openai>=1.0\", \"agentscope>=2.0.0\"]"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 37-38",
+              "snippet": "[tool.uv] index-url = \"https://pypi.tuna.tsinghua.edu.cn/simple\""
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/mining/loop.py, Lines 25-29",
+              "snippet": "def _chat_with_retry(...): return client.chat.completions.create(**req)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/dsl/eval.py, Lines 33-41",
+              "snippet": "from alphaagent.dsl.core.parser import parse_multi_line_expression"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 46-47",
+              "snippet": "Baidu Netdisk: pan.baidu.com/s/... File: alphaagent-data-20260703.zip"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "仓库中循环上限、上下文压缩比例、并行工具调用及入库去重阈值（|corr|<=0.8）均显式配置；但 temperature 默认为 None（依赖 API 默认值），且论文未在正文或附录给出 alpha/beta 正则化权重数值。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4-5, Section 3.2.2",
+              "snippet": "alpha is a weighting parameter set to 0.5... beta1, beta2, beta3"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/mining/agentscope_run.py, Lines 76-91",
+              "snippet": "ContextConfig(trigger_ratio=0.75, reserve_ratio=0.15, tool_result_limit=5000)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/mining/config.py, Lines 16-27",
+              "snippet": "model=\"gpt-4o-mini\", temperature=None, max_turns=16, max_cs_corr=0.8"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "scripts/factor_mining_agentscope.py, Lines 65-75",
+              "snippet": "--max-turns default=5, --max-tool-calls-per-round default=8"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "仓库完整实现了截面 IC、ICIR、RankIC、lag-1 自相关、十分组单调性与 MLS-FMB 检验，但缺少论文 Table 2 中的组合回测指标（AR、IR、MDD）及全部 9 个对比基线实现，无法一键复现论文表格。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Table 2",
+              "snippet": "CSI 500 & S&P 500 (2021-01-01 to 2024-12-31): IC, ICIR, AR, IR, MDD"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/metrics.py, Lines 49-103",
+              "snippet": "def cross_sectional_ic(...) / def cross_sectional_rank_ic(...)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/eval.py, Lines 81-99",
+              "snippet": "return {\"ic\": cs[\"ic\"], \"icir\": cs[\"icir\"], \"rank_ic\": cs[\"rank_ic\"], \"mls_fmb\": ...}"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/factor/mining/submit.py, Lines 26-44",
+              "snippet": "check_delivery_metrics: abs(ic)>=0.005, abs(icir)>0.1, coverage>0.9"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据拉取与离线 panel 构建高度解耦（标准 (datetime, instrument) MultiIndex parquet），替换为本地 ETF 数据只需适配字段与关闭基本面/行业中性化，并注意 ETF 池规模对十分组与 min_pairs 的约束。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/data/panel.py, Lines 1-4",
+              "snippet": "本模块不联网：panel 由本地 hq 缓存离线构建。"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaagent/data/market_fetch.py, Lines 6-9",
+              "snippet": "hq 宽表 schema：索引 (datetime, instrument)，列 open/high/low/close/..."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "scripts/factor_mining_agentscope.py, Lines 57-60",
+              "snippet": "--no-fundamentals: 不载入基本面列(funda_*)，适合只挖价量因子"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "论文与当前仓库存在重大版本漂移：KDD 2025 论文描述的是 CSI 500/S&P 500 上的三智能体（Idea/Factor/Eval）+ AST 相似度/复杂度正则化框架，而 GitHub main 分支已重构为面向 A 股 CSI 1000 的单 AgentScope FactorMiner + 截面相关去重框架，无法直接复现论文 Table 2。",
+        "论文 PDF 共 10 页且无 Appendix，缺失原始三智能体 Prompt 模板及关键超参（alpha_1..3, beta_1..3）具体取值。",
+        "当前仓库仅含因子截面指标评估（IC/ICIR/RankIC/MLS-FMB），缺少论文中报告 AR/IR/MDD 的组合层回测脚本与对比基线代码。"
+      ],
+      "adaptation_effort_estimate": "低至中（预计 2-4 小时：编写 ETF parquet 适配脚本对齐 (datetime, instrument) 列名，启用 --no-fundamentals，并调整 prompts.py 中的 A 股/行业中性化提示及 decile 分组/截面相关性阈值）",
+      "reproduction_cost_estimate": "低至中（无需本地 GPU，纯 LLM API + CPU Numba/Pandas。单次仓库默认 AgentScope 会话约 10-50 次调用、预计 $0.5-$5；完整复现论文 20 trials × 5 rounds 实验预计需 200-600+ 次推理模型调用，使用 DeepSeek-R1/o1 约 $10-$80）",
+      "lookahead_bias_risk": "中（论文回测窗口为 2021-01-01 至 2024-12-31，早于 DeepSeek-R1（2025）与 OpenAI-o1 的知识截止日期，存在潜在市场机制/热门因子记忆泄露风险；此外仓库 submit 去重在 train-start~val-end 全区间计算且 eval_factor 先在全量 panel 求值再切片，尽管时序算子向后计算，仍建议严格隔离样本外（2025+）重测并核查成分股生存者偏差）"
+    },
+    {
+      "paper_title": "FactorMiner: A Self-Evolving Agent with Skills and Experience Memory for Financial Alpha Discovery",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/minihellboy/factorminer",
+      "quality_score": 43,
+      "feasibility_score": 84,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文未在附录完整贴出 Prompt 原文，但匹配的开源仓库提供了完整的 System/User Prompt 动态构建器、60+ 算子表及 RalphLoop 编排实现。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 11, Appendix A",
+              "snippet": "Each symbolic factor α ∈ P is an expression tree built from raw feature references ... and a curated library of 60+ typed operators"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/agent/prompt_builder.py, Lines 102-130",
+              "snippet": "def build_system_prompt(*, features: list[str] | None = None, asset_class: str | None = None) -> str:"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/core/ralph_loop.py, Lines 1-14",
+              "snippet": "Implements Algorithm 1 from the FactorMiner paper. The loop iteratively: 1. Retrieves memory priors ... 5. Evolves the experience memory"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "仓库工程成熟度高（541 个文件、MIT 协议、CI 完备），核心执行链路真实可执行且默认纯 CPU/NumPy 即可运行，无强制 GPU 依赖。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 12-35",
+              "snippet": "requires-python = \">=3.12\" ... dependencies = [\"bottleneck>=1.4\", \"numpy>=1.24\", \"pandas>=2.0\", \"scipy>=1.11\""
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/agent/llm_interface.py, Lines 192-235",
+              "snippet": "class OpenAIProvider(LLMProvider): ... client_kwargs = {\"api_key\": self.api_key, \"timeout\": self.timeout_s}"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 34-40",
+              "snippet": "uv sync --group dev --extra llm ... The base install needs neither Torch nor a GPU."
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "论文给出准入/替换阈值但省略温度与停止条件，仓库配置完整暴露了 temperature、max_tokens、截断重试及记忆窗口，但默认 max_iterations=0 无自动配额上限。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 11, Appendix A",
+              "snippet": "defaults τIC = 0.04 and θ = 0.5 ... IC(α) ≥ 0.10 ∧ IC(α) ≥ 1.3 IC(g)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/configs/default.yaml, Lines 25-46",
+              "snippet": "target_library_size: 110 ... batch_size: 40 ... max_iterations: 0 # no automatic quota."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/configs/default.yaml, Lines 183-206",
+              "snippet": "provider: \"google\" ... model: \"gemini-2.0-flash\" ... temperature: 0.8 ... max_tokens: 4096"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/agent/factor_generator.py, Lines 23, 189-195",
+              "snippet": "MAX_CONSECUTIVE_TRUNCATIONS = 3 ... if self._consecutive_truncations >= MAX_CONSECUTIVE_TRUNCATIONS: raise"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "采用标准 Rank IC/ICIR（绝对值汇总）、|ρ| 及 Lasso/XGBoost 组合评估且代码库完整实现，但仓库中外部基线多为代理实现且不含原论文数据集。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Table 1",
+              "snippet": "All reported IC and ICIR use the paper's absolute-IC summary: |E[IC_t]| and |E[IC_t]|/std(IC_t)."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/evaluation/metrics.py, Lines 107-113",
+              "snippet": "def compute_rank_ic(signals: np.ndarray, returns: np.ndarray) -> np.ndarray:"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "docs/reproducibility.md, Lines 238-241",
+              "snippet": "Exact paper datasets, full external baselines, and A100 timing measurements are not bundled. ... gplearn, alphaforge_style, and alphaagent_style are proxies."
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据加载模块高度解耦，原生支持 CSV/Parquet/HDF5 与常见列名别名及重采样/严格校验 CLI，替换本地 ETF 数据几乎无需改动核心代码。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "factorminer/data/loader.py, Lines 25-47",
+              "snippet": "REQUIRED_COLUMNS = [\"datetime\", \"asset_id\", \"open\", \"high\", \"low\", \"close\", \"volume\", \"amount\"]"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "docs/reproducibility.md, Lines 21, 39",
+              "snippet": "uv run factorminer validate-data path/to/market_data.csv --strict"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "非运行阻断但影响 1:1 数值对齐：原论文 CSI300/500/1000 及 Binance 10 分钟高频数据集未随仓库打包，需自备行情数据。",
+        "仓库中 alpha101_classic/alpha101_adapted 为部分目录，gplearn/alphaforge_style/alphaagent_style 为代理实现（proxy），严密复现 Table 1 需自行接入完整外部基线。",
+        "论文正文使用 Gemini 3.0 Flash，而仓库默认配置为 gemini-2.0-flash，且默认 max_iterations: 0 无自动调用上限（建议运行时显式传入 -n 参数控制预算）。"
+      ],
+      "adaptation_effort_estimate": "低（预计 1-2 小时；仅需将本地 ETF OHLCV+成交额数据整理为标准 CSV/Parquet 字段并在 YAML 配置中修改 train_period/test_period/frequency，无需改动核心引擎代码）",
+      "reproduction_cost_estimate": "低（默认 NumPy/Bottleneck 可纯 CPU 运行，无需 GPU；单次挖满 110 个因子在 batch_size=40 下通常约需 10-50 次 LLM API 调用，使用 Flash/DeepSeek 等模型且开启 prompt caching 时预计 $0.5-$5；若启用 DeepSeek thinking max_tokens=393216 或不设 -n 上限则费用会上升）",
+      "lookahead_bias_risk": "中（论文主实验训练 2024、测试 2025 并使用较新的 Gemini 3.0 Flash，时间窗口早于/重叠于模型发布；但因系统仅基于数值 OHLCV 算子生成公式树而非直接读取股票代码或新闻，直接知识泄露风险低于文本/交易 Agent，且表 4 补测了 2026-01~03 样本外表现。需注意自建数据时应使用成分股 point-in-time 列表避免生存者偏差）"
+    },
+    {
+      "paper_title": "Navigating the Alpha Jungle: An LLM-Powered MCTS Framework for Formulaic Factor Mining",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/gaussleescorpio/alphamcts",
+      "quality_score": 42,
+      "feasibility_score": 76,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文附录 K 完整公开了 4 个核心 Prompt 模板及算法伪代码，且非官方复现仓库完整还原了对应 Prompt 与 MCTS+FSA 架构（仅 Refinement Suggestion Prompt 未逐字印刷，需按正文描述编写）。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Pages 27-31, Appendix K (Figs. 15-18)",
+              "snippet": "Alpha Portrait Generation Prompt... Alpha Formula Generation Prompt... Overfitting Risk Assessment Prompt... Alpha Refinement Prompt"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/llm/prompts.py, Lines 1-6",
+              "snippet": "The four core prompts are reproduced faithfully; a fifth prompt (refinement suggestion generation) is described but not printed verbatim"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/mcts/search.py, Lines 53-92",
+              "snippet": "class MCTSTree... virtual expansion action... uct_virtual = node.score + self.c * math.sqrt(log_n / n_virtual)"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "仓库非空壳，含完整可执行链路（CLI、MCTS、FSA、因子求值、回测）及干净的 Python>=3.10 依赖清单；但为非官方第三方复现，缺少 Dockerfile 及 OpenAI/DeepSeek 通用 API 客户端（仅内置 mock 与 cursor-sdk）。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "requirements.txt, Lines 1-7",
+              "snippet": "numpy>=1.24 pandas>=2.0 PyYAML>=6.0 lightgbm>=4.0 scikit-learn>=1.3 pytest>=7 cursor-sdk"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/cli.py, Lines 74-132",
+              "snippet": "def cmd_mine... AlphaMiner(agent, evaluator, zoo, ...)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/expression/formula.py, Lines 121-174",
+              "snippet": "def from_json... formula.validate(fields, window_range)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/llm/cursor_client.py, Lines 42-56",
+              "snippet": "from cursor_sdk import Agent, AgentOptions... result = Agent.prompt(...)"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "核心控制流超参在论文与配置中均透明披露，但默认真实 LLM 后端 cursor-sdk 会忽略 temperature 参数，且复现仓库额外引入了第 6 个评估维度 monotonicity 与启发式过拟合评分选项。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Pages 16-17, Appendix F & G",
+              "snippet": "Algorithm 1... few-shot examples is set to 1... frequent subtrees to be avoided is set to 3... T = 1... η = 50%"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "configs/default.yaml, Lines 14-49",
+              "snippet": "initial_budget: 3, budget_increment: 1, max_budget: 12, max_correction_attempts: 3, temperature_generate: 1.0"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/llm/cursor_client.py, Lines 6-7",
+              "snippet": "Note: the Cursor SDK does not expose a sampling temperature, so the temperature argument is accepted... and ignored."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/evaluation/evaluator.py, Line 41",
+              "snippet": "DIMENSIONS = (\"effectiveness\", \"stability\", \"turnover\", \"diversity\", \"overfitting\", \"monotonicity\")"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "评估指标（IC/RankIC/AER/IR）与组合模型（LightGBM/MLP）为量化标准且仓库已实现，但未包含 Qlib 适配器及论文对比基线（GP/DSO/AlphaGen/AlphaForge/RiskMiner/AlphaAgent）。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 17, Appendix G",
+              "snippet": "LightGBM... 32 leaves... 200 estimators... max depth 8... MLP... 256, 128, and 64 units... dropout rate of 0.3"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/model/combiner.py, Lines 129-165",
+              "snippet": "def _fit_lightgbm... lgb.LGBMRegressor... def _fit_mlp... _fit_mlp_torch... MLPRegressor"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/model/combiner.py, Lines 283-307",
+              "snippet": "ic = float(ic_series(pred, fwd).mean())... rank_ic... backtest_topk_dropn(pred)"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据层高度解耦，csv_loader.py 可直接读取每标的 OHLCV CSV 目录并在缺少 vwap 时自动近似，迁移至本地 ETF 数据改动极小。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "src/alphamcts/data/csv_loader.py, Lines 18-40",
+              "snippet": "def load_csv_dir... _REQUIRED = (\"open\", \"high\", \"low\", \"close\", \"volume\")... df[\"vwap\"] = (open+high+low+close)/4.0"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 60-69",
+              "snippet": "The data layer is pluggable... csv: a directory of per-instrument CSVs with columns date,open,high,low,close,volume[,vwap]"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "论文正文及附录未提供官方作者 GitHub 链接；当前定位的 gaussleescorpio/alphamcts 为非官方第三方复现仓库（1 star），无 Dockerfile。",
+        "仓库真实 LLM 后端仅实现 cursor-sdk（依赖 CURSOR_API_KEY 且忽略 temperature 参数），若复现论文所用的 GPT-4.1 / Gemini-2.0-flash-lite / DeepSeek-v3 需自行补充轻量级 OpenAI 兼容客户端适配器。",
+        "仓库未包含 Qlib 适配器及非 LLM 对比基线（GP/DSO/AlphaGen/AlphaForge/RiskMiner/AlphaAgent），且缺少 Refinement Suggestion 的官方逐字 Prompt。"
+      ],
+      "adaptation_effort_estimate": "低（预计 1-2 小时：按 date,open,high,low,close,volume[,vwap] 整理本地 ETF CSV 并关闭市值/行业中性化即可复用 csv_loader.py；若需对接 OpenAI/DeepSeek API，另需约 30-50 行 LLMClient 适配器代码）",
+      "reproduction_cost_estimate": "中（无需 GPU，纯 LLM API + CPU 即可运行；据论文 Table 8，单次在 CSI 300 挖掘 100 个因子约耗时 1.94–6.91 小时，消耗约 2,400–3,300 万总 Tokens，API 费用约 $3.52–$68.69：Gemini-2.0-flash-lite 约 $3.52、DeepSeek-v3 约 $7.93、GPT-4.1 约 $68.69，含云端 48 核 CPU 服务器总计 $7.54–$74.40）",
+      "lookahead_bias_risk": "中（论文 A 股回测测试期为 2021-01 至 2024-11、美股 S&P500 为 2016-01 至 2020-10，均早于 GPT-4.1/DeepSeek-v3/Gemini-2.0 知识截止日；但 LLM 仅生成抽象量价符号公式而不输入股票代码或新闻，且附录 H Table 5 做过直出因子泄漏对照实验，GPT-4.1 RankIC=0.0242 远低于 MCTS 的 0.0714；仍需注意候选公式在训练集上挑最佳参数集的选择偏误，建议在 2025+ 严格样本外 ETF 数据重测）"
+    },
+    {
+      "paper_title": "CosmosAlpha: Multi-Relational Graph Search with Pareto-Guided Exploration for LLM-Driven Alpha Mining",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/wzhmtldswz/CosmosAlpha",
+      "quality_score": 45,
+      "feasibility_score": 70,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "多关系图搜索架构、DSL 算子目录与全部 6 个版本化 Agent Prompt 模板及 JSON 输出契约在附录 D/E 中高度透明披露，仓库中存在对应 prompts.py 与 protocol.py。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 28, Appendix D, Table 11",
+              "snippet": "The candidate-generation pipeline separates semantic factor design from expression synthesis."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 29, Appendix D.2",
+              "snippet": "You are the CosmosAlpha Hypothesis Agent. Produce one falsifiable daily equity-factor hypothesis"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 30, Appendix D.3",
+              "snippet": "You are the CosmosAlpha Graph Factor Design Agent. Produce a parent-grounded mutation"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "Repository file tree (inspect_github_repo)",
+              "snippet": "src/cosmosalpha/llm/prompts.py; src/cosmosalpha/agents/protocol.py"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "仓库结构完整（132 个文件，MIT 协议，含 CI/文档/Zenodo 数据集及 Python 3.12+Qlib+LightGBM 安装指引），但受限于工具读取单文件返回 not_found，未能完成核心 .py 源码的逐行实查。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 21-29",
+              "snippet": "conda create -n cosmosalpha -c conda-forge python=3.12 pip -y; python -m pip install \".[model]\""
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 44-52",
+              "snippet": "Download data.zip from Zenodo (https://zenodo.org/records/23857833/files/data.zip?download=1)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 124-132",
+              "snippet": "python -m cosmosalpha --smoke-loop"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 25, Appendix C.5",
+              "snippet": "requires Python >= 3.12, LightGBM >= 4.6, < 5, and Qlib >= 0.9.7, < 0.10."
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "LLM 温度、Reasoning 档位、Token 上限、历史截断、修复重试、Graph Flow 阻尼系数及停止条件均已明确量化公开，无明显控制流黑盒。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 23, Appendix C.4, Table 8",
+              "snippet": "DeepSeek-V4-Flash | Temperature: 0.0 | Reasoning control: Maximum"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 23, Appendix C.4",
+              "snippet": "at most 32,000 input tokens, retains up to four history items, and requests at most 12,000 output tokens."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 24, Appendix C.4, Table 7",
+              "snippet": "Graph Flow coefficient γ = 0.75; At most 100 iterations; tolerance 10−8"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 19, Appendix A.5, Algorithm 1",
+              "snippet": "while fewer than B expansion attempts have been used do ... if no eligible parent can be selected then break"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 23, Appendix C.2, Table 5",
+              "snippet": "Expansion cap per node: 5 attempts; Expression-repair attempts: At most 2"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "评估基线、指标定义、LightGBM 超参、Qlib TopK-Drop 回测规则及交易成本敏感性（0/5/10/20 bps）全部标准且公开，且附带基线仓库链接与 Zenodo 数据快照。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 21, Appendix B.3",
+              "snippet": "A = 238 ... ARR = A r̄, IR = √A r̄ / sr; signed MDD"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 25, Appendix C.5, Table 9",
+              "snippet": "TopK-Drop rule: Hold 50 stocks; replace up to 5 daily; Open price; 0.095"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 26, Appendix C.7",
+              "snippet": "Alpha158... https://github.com/microsoft/qlib. GP... gplearn. AlphaGen... alphagen."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 50, Appendix K.5, Table 32",
+              "snippet": "Cost/side is in bps: 0, 5, 10, 20; CSI 300 transaction-cost sensitivity"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据层通过 Market/Exposure/Mask 三个解耦的 Qlib 二进制 provider 接入，但迁移至 ETF 需替换/裁剪股票专属字段（turn/free_turn）与中性化暴露（industry_id/log_mkt_cap）并调整 TopK 持仓数。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 48-52",
+              "snippet": "Market: qlib_bin | Exposure: qlib_exposure_bin | Mask: qlib_mask_bin"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 33, Appendix E.1, Tables 13-14",
+              "snippet": "DSL fields: open, high, low, close, volume, vwap, turn, free_turn, returns; Context: industry_id, log_mkt_cap"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "Repository file tree (inspect_github_repo)",
+              "snippet": "src/cosmosalpha/data/providers.py, qlib_industry.py, qlib_mask.py, qlib_universe.py"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "静态源码深查受限：本次审计环境中 read_github_file 对该仓库全部路径（含已确认存在的 README.md）均返回 not_found，无法逐行核验 src/cosmosalpha/llm/prompts.py、因子计算引擎及回测脚本内部是否存在 TODO/占位符或与附录的细微差异（因此在未直接核验 .py 正文的情况下对可行性评分做保守封顶）。",
+        "单次运行延迟较高且依赖特定闭源/托管模型：附录 C.4 报告 DeepSeek-V4-Flash 在 100 次扩展预算下平均累计 LLM 调用耗时约 6.17 小时（约 3.98M tokens）；部分第三方 OpenAI 兼容接口可能不支持论文默认的 DeepSeek-V4-Flash / GPT-5.6-Sol / Kimi K3 或 JSON mode + Reasoning 档位参数。"
+      ],
+      "adaptation_effort_estimate": "中低（预计 0.5-1 天：仓库已解耦 Market/Exposure/Mask 三个 Qlib provider，迁移至本地 ETF 数据需构建对应 Qlib 二进制目录，并处理 ETF 缺失的 industry_id/log_mkt_cap/free_turn 等股票专属特征、禁用或改造 indneutralize 算子、调整 TopK-Drop 的 K=50 持仓规模与涨跌停阈值）",
+      "reproduction_cost_estimate": "中低（无需 GPU，仅需 CPU 运行 LightGBM/Qlib 与 OpenAI 兼容 LLM API；据附录 C.4 与 Table 23，单次 Graph 实验约 680 次调用、3.98M tokens（1.56M 输入 + 2.41M 输出），DeepSeek 类模型预计 $2-$15/次，若使用 GPT-5.6-Sol 等高价闭源模型约 $10-$40+/次，累计调用耗时约 2.2-6.9 小时；若完整复现 3 次独立实验及 5 个滚动窗口则总成本放大约 8-10 倍）",
+      "lookahead_bias_risk": "中（量化数据与回测切分规范：挖掘/训练期 2010-2019、验证期 2019-2020、样本外测试期 2021-2025，含历史成分股 point-in-time 掩码、t+1 开盘成交及 0-20bps 成本回放；但论文所用 DeepSeek-V4-Flash/GPT-5.6-Sol/Kimi K3 等 2026 年模型预训练知识覆盖整个 2010-2025 周期，且 LLM 已知研究域为 CSI 300/500，仍存在将 2020-2025 年间已发表 A 股因子文献经验隐式引入搜索空间的潜在知识泄露风险，建议在 2026+ 纯样本外重测）"
+    },
+    {
+      "paper_title": "Automate Strategy Finding with LLM in Quant investment",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/kouzhizhuo/Automate-Strategy-Finding-with-LLM-in-Quant-investment",
+      "quality_score": 81,
+      "feasibility_score": 35,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文给出三阶段架构、双 Agent 设计（CSA/RPA）、伪代码与因子公式，但仅在附录提供一份高层次示例 Prompt，缺失各核心模块完整 Prompt；仓库源码未能成功读取核验。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Section 3.3",
+              "snippet": "Confidence Score Agent (CSA) and Risk Preference Agent (RPA)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 17, Appendix A.7",
+              "snippet": "A.7 Sample prompt for Seed Alpha selection"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 16, Appendix A.5",
+              "snippet": "which presumably evaluates historical performance"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "通过 PDF 前缀与 GitHub 搜索均已定位到官方 Python 仓库（83 Stars, 27 Forks），但静态检查工具返回 not_found（对同账户及关联仓库均如此），无法核验依赖文件、真实代码及完整执行链路。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 1, Abstract",
+              "snippet": "https://github.com/kouzhizhuo/Auto mate-Stra"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "search_github_repos metadata",
+              "snippet": "language: Python, stars: 83, forks: 27"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "inspect_github_repo / README.md",
+              "snippet": "status: not_found"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "论文公开了权重系数与轻量级神经网络超参敏感性表，但缺失具体 LLM 版本快照、Temperature、输出解析/重试机制、阈值 X/τ 取值及多模态输入到打分的确切控制流。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 8, Table 9",
+              "snippet": "0.6 0.4 8.70 10.37 11.39"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 8, Table 10",
+              "snippet": "10 0.001 32 0.001 13.33"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 16, Appendix A.5 (Algorithm 1)",
+              "snippet": "if final_score > X then"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "采用标准指数（SSE50/CSI300/SP500）、标准指标与 top-k/drop-n 组合重构，但未明确 k/n 参数与交易成本，且正文中 Sharpe 等核心指标存在显著口径不一致（0.287 vs 11.39-13.33）。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 6, Section 4",
+              "snippet": "Sharpe: 0.287, Sortino 2: 0.208, Calmar 3: 1.052"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Section 4",
+              "snippet": "12.78% in CSI300, 2.77% in SP500"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 17, Appendix A.8",
+              "snippet": "using a top-k/drop-n selection framework"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "附录 A.3 中的动量、均值回归、波动率与技术指标可直接迁移至 ETF OHLCV 数据，但基本面/成长/质量类公司财报因子不适用于 ETF 需剔除或替换；因仓库无法读取，无法评估 data_loader 解耦程度。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Table 1",
+              "snippet": "Open, High, Low, Close, Volume, VWAP"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix A.3",
+              "snippet": "Price-to-Earnings Ratio (P/E) (CLOSE / EPS)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "inspect_github_repo",
+              "snippet": "status: not_found"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "官方 GitHub 仓库静态核验受阻：虽定位到 kouzhizhuo/Automate-Strategy-Finding-with-LLM-in-Quant-investment（83 Stars），但 inspect_github_repo 与 read_github_file 均返回 not_found，无法确认其核心 LLM Prompt、因子计算及回测脚本是否真实完整或为空壳占位代码",
+        "论文关键复现细节缺失：仅提供 A.7 示例 Prompt（未披露 LLM.Filter/Categorize/GenerateAlphas/CSA/RPA 完整 Prompt），未明确具体 LLM 模型版本、Temperature、音频/视频/图像五模态数据管线与获取来源",
+        "回测指标口径存在明显异常：第 6 页 SSE50 回测报告 Sharpe 为 0.287，而第 8 页 Table 9/10 敏感性分析报告 Sharpe 高达 11.39 与 13.33，第 7 页报告 H1 2022 标普 500 基准收益为 -44.22%，复现对标困难",
+        "附录 A.7 存在时间窗口重叠隐患：测试说明要求使用 2023 年前 4 个季度财报预测 SSE50 在 2023 年最后一个季度表现，存在潜在未来信息泄露"
+      ],
+      "adaptation_effort_estimate": "中高（受限于仓库源码无法读取，若基于论文附录公式与伪代码自行对接 ETF 数据，预计需 1-3 天，并需剔除不适用于 ETF 的个股财报与基本面因子）",
+      "reproduction_cost_estimate": "中（权重门控网络仅 10 个隐层节点，无需 GPU；仅文本/数值财报路径预计需数十至百美元级 LLM API 调用，但若按论文声称处理音视频及图表五模态全量指数成分股数据，多模态 API 成本将显著上升）",
+      "lookahead_bias_risk": "高（2024 年 9 月提交的论文使用 GPT 类模型回测 2021-2024.01 的 SSE50/CSI300/SP500 行情并直接输入公司名称与财报，回测期早于 LLM 知识截止日期；同时附录 A.7 存在用 2023 年前四季度财报预测当年最后一季度的窗口重叠，且未说明财报公告时点对齐与指数成分股生存者偏差处理）"
+    },
+    {
+      "paper_title": "AlphaDiverse: Post-Training Local Quantitative Research Agents for Diverse Exploration in Alpha Factor Mining",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/FtShare-Lab/AlphaDiverse",
+      "quality_score": 44,
+      "feasibility_score": 68,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "Section 2.1 的多智能体研究闭环（Planner/Realizer/Analysis/Retrieval/Execution）Prompt 与 JSON 合约完整公开，但 SFT 与 joint GRPO 后训练流程未开源。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/agent/planner.py, Lines 69-109",
+              "snippet": "prompt = {\"role\": \"research_portfolio_planner\", \"instruction\": f\"Design exactly {plans_per_round} distinct..."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/agent/analysis.py, Lines 77-93",
+              "snippet": "prompt = {\"role\": \"analysis\", \"instruction\": f\"Judge which research plans and realized factors are supported..."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README_EN.md, Line 21",
+              "snippet": "This repository implements the agent loop in Section 2.1... post-trained models will be made available through an API"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 17, Appendix B, Table 8",
+              "snippet": "The full economic-mechanism catalogue... Trend and momentum 5; Reversal 6; Liquidity and volume 6"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "研究闭环代码工程质量高、链路完整且无空壳占位，依赖轻量化且版本现代（纯 CPU 可跑因子评估），但缺少后训练代码与已训练模型权重。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "requirements.txt, Lines 1-8",
+              "snippet": "numpy>=1.26,<3; pandas>=2.2,<3; pyarrow>=15; scipy>=1.11; scikit-learn>=1.4; lightgbm>=4"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/llm.py, Lines 105-137",
+              "snippet": "session.post(cfg.api_base + \"/chat/completions\", json=body, headers=headers, timeout=(15, cfg.timeout_seconds))"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/operators/runtime.py, Lines 29-150",
+              "snippet": "def apply_transform(...) / def apply_operator(...) linear_combo, at_multiply, ts_zscore, ts_rank"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/agent/loop.py, Lines 28-150",
+              "snippet": "def run_agent_loop(cfg, data, output, rounds=20, membership_data=None, ...)"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "历史记忆截断窗口、Token 预算缩减、采样温度、超时重试及 GRPO 超参均在代码与附录中明确给出，控制流透明度高。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/agent/planner.py, Lines 27, 125-139",
+              "snippet": "DETAILED_HISTORY_ROUNDS = 6; _shrink_to_message_budget(prompt, _planner_messages, token_budget, [(\"recent_history\",)])"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/llm.py, Lines 31-36",
+              "snippet": "temperature: float = 0.1; context_window_tokens: int = 131072; max_tokens: int = 8192; timeout_seconds: float = 300.0"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 19, Appendix B.2",
+              "snippet": "learning rate 10^-6, clipping 0.2, KL weight 0.01... temperature 1... up to 4096 response tokens"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "评估协议与量化指标（IC/ICIR/RIC/RICIR/ARR/IR/MDD/CR）均为标准口径，仓库已实现严格时序切分与交错持仓组合回测脚本，但收益未计交易费用。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Pages 20-21, Appendix C.1-C.2",
+              "snippet": "inner period is May 2022–December 2025... 7:1:2 ratio... Reported returns are gross of trading costs."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/config.py, Lines 15-29",
+              "snippet": "inner_start=\"2022-05-01\", outer_start=\"2026-01-01\", fold_train_ratio=0.7, fold_valid_ratio=0.1, fold_test_ratio=0.2"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/portfolio.py, Lines 35-148",
+              "snippet": "def staggered_bucket_returns(...) portfolio_mode: \"staggered_daily_mark_to_market\""
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据加载通过 load_panel 读取本地 Parquet 面板实现解耦，但硬编码了沪深 A 股代码正则且不包含原始行情下载与特征预处理脚本。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphadiverse/experiment.py, Lines 38-39, 95",
+              "snippet": "def _shsz(symbol): return bool(re.fullmatch(\"(?:6\\\\d{5}\\\\.XSHG|[03]\\\\d{5}\\\\.XSHE)\", str(symbol)))"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "docs/data_EN.md, Lines 9-27",
+              "snippet": "date, symbol, open, high, low, close, volume, turnover, label_<market>_excess_ret_1d, in_<market>"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "部分开源：仓库仅实现论文第 2.1 节研究智能体闭环，不包含第 2.2–2.3 节的 SFT 数据构造、joint GRPO 后训练源码及微调后的 Qwen3.8-27B LoRA 权重（README 称后续仅计划以 API 形式提供）。",
+        "算力门槛高（仅针对完整复现后训练阶段）：论文附录 C.4 指出 LoRA SFT + joint GRPO 训练使用 8×H200 GPU 集群，并需预先采集 72 次多 API 研究轨迹。",
+        "缺少数据下载与预处理管线：仓库要求用户自行准备含日频/分钟频特征、O2O 超额收益标签与逐日历史成分股的 Parquet 面板。",
+        "回测未计交易成本：论文附录 C.2 明确说明报告组合收益为费前（gross of trading costs）口径。"
+      ],
+      "adaptation_effort_estimate": "中（预计 1-2 天：需在外部构建含 Level1/Alpha20 基础因子及收益标签的 ETF Parquet 面板，并修改 alphadiverse/experiment.py 中的 _shsz 沪深 A 股代码正则校验与 config.py 中的基准配置）",
+      "reproduction_cost_estimate": "运行开源智能体闭环（低）：单市场 20 轮约 1.0–1.3M 输入 + 0.08–0.53M 输出 tokens，API 费用约 $2.19–$7.28/次（无需 GPU），本地 Qwen3.8-27B 推理约 1.44 H200 GPU-hours。完整复现论文后训练（极高）：需约 72 次 API 轨迹采集（约 $160–$520）及 8×H200 GPU 训练集群（GRPO 阶段共约 13.96M tokens）",
+      "lookahead_bias_risk": "低（外层留出测试窗口为 2026 年 1–8 月，内层研究与外层评估严格隔离且含标签重叠清除；LLM 输入仅含因果量价特征及机制元数据，不含股票代码与新闻。潜在注意：若所使用的 2026 年闭源大模型或 Qwen3.8-27B 截止日期覆盖 2026 上半年，仍存在轻微宏观记忆风险，且历史成分股无生存者偏差需用户自备面板保障）"
+    },
+    {
+      "paper_title": "AlphaSchema: Exploring the Space of Trading Semantics for LLM-Based Alpha Mining",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/JingyangYi/AlphaSchema",
+      "quality_score": 22,
+      "feasibility_score": 86,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "五维语义空间、Agent 拓扑与全部核心 System/User/Repair Prompts 及 Schema JSON 库均已完整开源，仅缺少 +FUNDAMENTAL 扩展 schema 文件。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "prompts/implementation_system.md, Lines 1-17",
+              "snippet": "You are a stock cross-sectional factor implementation agent... def F_factor_name(panel: dict[str, pd.DataFrame], period: int = 60)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "prompts/repair_system.md, Lines 1-16",
+              "snippet": "You are a factor-code repair agent. Repair implementation failures only... Do not replace or reinterpret the event, context, qualities"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 13, Appendix D",
+              "snippet": "\"schema_id\": \"event.cross_section_effort_result_breakout_rank\", \"category\": \"event\", \"scope\": \"cross_sectional\""
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "schemas/stock_alpha/event.json, Lines 1-17",
+              "snippet": "\"schema_id\": \"event.gap_fill_or_hold\", \"category\": \"event\", \"family\": \"gap\", \"scope\": \"time_series\""
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "核心执行链路完整且依赖精简现代（Python>=3.10，纯 stdlib LLM 客户端），含 CLI、Demo 与单元测试；但未提供 Dockerfile 与市场数据。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 10-18",
+              "snippet": "requires-python = \">=3.10\" ... joblib>=1.3, lightgbm>=4.0, numpy>=1.24, pandas>=2.0, pyarrow>=14.0, scikit-learn>=1.3"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaschema/code_agent.py, Lines 31-42",
+              "snippet": "urllib.request.Request(f\"{self.base_url}/chat/completions\", data=body, headers={\"Authorization\": f\"Bearer {api_key}\"})"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaschema/workflow.py, Lines 76-115",
+              "snippet": "code = self.agent.generate(...) ... paths = self.backend.materialize(...) ... state.metrics = self.backend.backtest(paths, backtest_dir)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "tests/test_core.py, Lines 123-150",
+              "snippet": "def test_realization_workflow_repairs_then_backtests(): ... return np.roll(panel, 1)"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "temperature=0、最大修复次数、奖励权重、LightGBM 集成超参及配额调度表全部显式配置，无黑盒；仅论文的指数衰减公式与仓库分段调度实现存在细微差异。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphaschema/code_agent.py, Lines 31-35",
+              "snippet": "\"temperature\": 0"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "configs/default_stock_search.json, Lines 3-9, 52-85",
+              "snippet": "\"batch_size\": 16, \"candidate_pool_size\": 10000, \"periods\": [20, 80], \"max_repairs\": 1 ... \"coverage_cold_start\": explore 16"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "alphaschema/reward_model.py, Lines 58-65",
+              "snippet": "LGBMRegressor(objective=\"regression\", n_estimators=450, learning_rate=0.035, num_leaves=(11,15,19,15,13,17,11,21))"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Adaptive Quota-Based Plan Selection",
+              "snippet": "ρt = ρmin + (ρmax - ρmin) exp(-nt / τ)"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "单因子 IC/ICIR/RankIC/RankICIR/换手率与 lag1 惩罚均已实现，但仓库未内置论文中的 LightGBM 合成器、Qlib Top50/Drop5 组合回测与 Baseline 脚本。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphaschema/backend.py, Lines 114-137",
+              "snippet": "forward = close.shift(-self.forward_horizon).div(close).sub(1.0) ... ic, icir ... rank_ic, rank_icir ... lag1_gap"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 10, Appendix A (Trading Strategy)",
+              "snippet": "Strategy-level evaluation uses Qlib's TopkDropoutStrategy with topk=50 and n_drop=5."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 9, Appendix A",
+              "snippet": "The main label is the 5-day forward return: yi,t = Ref(close, -6) / Ref(close, -1) - 1."
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "数据加载高度解耦，原生支持 Parquet/CSV、单文件或长表布局及字段映射，替换至本地 ETF 数据仅需修改 JSON 配置。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "alphaschema/data.py, Lines 17-28, 83-107",
+              "snippet": "format: str = \"parquet\", layout: str = \"one_file_per_symbol\" ... rename = {source: canonical for canonical, source in self.config.columns.items()}"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "configs/default_stock_search.json, Lines 10-27",
+              "snippet": "\"path\": \"../data/stock_bars\", \"layout\": \"one_file_per_symbol\", \"columns\": {\"open\": \"open\", ..., \"vwap\": \"vwap\"}"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "非阻断缺口：开源仓库仅包含单因子挖矿核心与 IC/RankIC 后端，未包含论文 Table 1 的下游 LightGBM 因子合成器、Qlib Top50/Drop5 组合回测脚本、Baseline（Alpha158/RD-Agent/QuantaAlpha 等）及 +FUNDAMENTAL 扩展 schema 文件。",
+        "细节差异：仓库 backend.py 默认使用 close.shift(-5)/close-1 作为前瞻收益标签，而论文 Appendix A 使用 Ref(close,-6)/Ref(close,-1)-1，且论文组合调度使用指数衰减公式而仓库配置为分段阶梯调度。"
+      ],
+      "adaptation_effort_estimate": "低（预计 1-2 小时；无需重写数据加载器，只需将本地 ETF 日线 Parquet/CSV 路径与字段名填入 configs/default_stock_search.json 并按需调整 required_fields）",
+      "reproduction_cost_estimate": "低（仅需 OpenAI 兼容 LLM API，无需 GPU；按论文 80 轮 × 16 计划 = 1,280 计划、DeepSeek-V4-Flash 约 30% 触发 1 次修复估算，单次完整实验约 1,660 次调用，预计 $1-$10；若换用 GPT-5.4 / Claude Opus 4.6 预计 $20-$80）",
+      "lookahead_bias_risk": "低-中（虽 2023-2025 测试窗早于部分 2026 模型截止期，但 LLM 仅接收抽象语义 JSON 并生成通用 pandas 函数而不接触股票代码/历史行情/新闻，大幅降低记忆泄露风险；代码层兼具 AST 静态检查与 80% 前缀不变性动态检测。需留意 backend.py 默认 close-to-close 标签、无交易成本及缺乏时变点对点成分股防生存者偏差机制，建议 ETF 实盘复现改用次日 open-to-open 标签并加入费率）"
+    },
+    {
+      "paper_title": "AlphaLogics: A Market Logic-Driven Multi-Agent System for Scalable and Interpretable Alpha Factor Generation",
+      "usability_status": "prompts_only",
+      "repo_status": "not_found",
+      "repo_url": null,
+      "quality_score": 41,
+      "feasibility_score": 45,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文清晰定义了三阶段、8 个 Agent 的协同框架并在附录 A.7 披露了全部 Agent 的 JSON Prompt 模板与 Schema，同时附录 A.2 给出了 DSL 算子集，但缺少完整 COMPILE 规则表。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 15, Appendix A.7",
+              "snippet": "We provide JSON prompt templates and explicit output schemas for all agents in the pipeline."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 17, Appendix A.7",
+              "snippet": "Canonicalize H into H_struct ... then compile constraints Gamma."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix A.4",
+              "snippet": "Γ = COMPILE(H struct) is a deterministic rule-based mapping"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "无匹配的官方开源 GitHub 仓库（检索到的 sjkncs/alphalogics-reproduction 仅为使用合成随机数据与硬编码规则的第三方玩具脚本，无 LLM 与 Prompt 实现），缺乏依赖配置与可运行入口，需从零工程开发。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 9, References",
+              "snippet": "yfinance: Download market data ... Baostock: A tool for obtaining historical data"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "sjkncs/alphalogics-reproduction, requirements.txt, Lines 1-2",
+              "snippet": "numpy>=1.21.0; scipy>=1.7.0"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "sjkncs/alphalogics-reproduction, main.py, Lines 229-236",
+              "snippet": "def _generate_data(self) -> np.ndarray: factor_signal = self.rng.randn(5) * 0.002"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "内循环早停阈值（Tearly=3）与实验预算（20 trials、5 evolution rounds）已明确，但 LLM temperature、max_candidates 数值、DSL 无效重试上限及历史记忆截断策略均未披露。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Algorithm 1",
+              "snippet": "while c < Tearly do F ← FEG-AGENT(Γ | fbfactor)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 6, Section 4.1",
+              "snippet": "The Inner Loop uses an early-stopping threshold of Tearly = 3."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 6, Section 4.2",
+              "snippet": "each run uses 20 trials with 5 evolution rounds using GPT-3.5-turbo"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 18, Appendix A.7",
+              "snippet": "\"max_candidates\": \"<int>\""
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "采用标准量化指标（Spearman IC、ICIR、AR、IR、MDD）、固定时间切分与含费率的 Top-Outside 选股策略，评估口径标准且易于本地重算，但组合等权/再平衡细节与历史成分股规则未细化。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 6, Section 4.1",
+              "snippet": "CSI 500 buy 0.0005/sell 0.0015; S&P 500 buy 0.0000/sell 0.0005."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Table 1",
+              "snippet": "train (2015.01–2019.12), validation (2020.01–2020.12), and test (2021.01–2024.12)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix A.5",
+              "snippet": "ICt = corrSpearman(ft, rt+1)"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "仅依赖基础日频 OHLCV 量价与收益字段，不涉及基本面或文本新闻，逻辑上将股票池替换为本地 ETF 行情的数据接口适配工作量极小。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 2, Introduction",
+              "snippet": "we focus on technical market logic derived from OHLCV and price–volume patterns"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 16, Appendix A.7",
+              "snippet": "Use only variables {open, close, high, low, volume, return}"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "无公开 GitHub 仓库，仅文档披露完整 Prompts，需从零复现（检索到的 sjkncs/alphalogics-reproduction 为无 LLM 调用、无 Prompt 的第三方合成数据玩具脚本，非论文匹配代码库）",
+        "确定性编译器 Γ = COMPILE(H_struct) 仅在 Appendix A.4 给出单个示例，完整的谓词类型到 DSL 算子族与参数约束映射规则表未公开",
+        "关键控制流与 LLM 超参数缺失：未披露 temperature、max_candidates 具体值、DSL 校验失败最大重试次数及长上下文（H_hist/E_hist/fb_hist）截断策略",
+        "未披露 CSI 500/S&P 500 数据清洗与成分股 Point-in-Time 处理细节、停牌/涨跌停过滤规则以及“top-outside”策略的具体调仓频率与仓位权重规则"
+      ],
+      "adaptation_effort_estimate": "低-中（数据接口仅需 OHLCV 与 return，适配本地 ETF 约 1–2 小时；但因无开源代码，从零构建 8-Agent 管线、DSL 解析/校验器、COMPILE 编译器与回测引擎预计需 3–7 人天）",
+      "reproduction_cost_estimate": "中低（无需多卡 GPU；初始市场逻辑挖掘需处理 Alpha101/191/158/360 共 810 个因子×3 Agent≈2,430 次调用，单市场 20 trials×5 轮进化约 1,000–2,000 次调用；采用 GPT-3.5-turbo / DeepSeek-V3 / Gemini-2.5-Flash 预计 $5–$30）",
+      "lookahead_bias_risk": "中（测试区间 2021.01–2024.12 早于 DeepSeek-V3.1、Gemini-2.5-Flash 与 o3-mini 的知识截止期；虽仅输入匿名 OHLCV 变量与抽象逻辑、未直接输入股票代码或新闻，仍存在宏观行情风格先验泄露风险，且未说明成分股是否采用 Point-in-Time 以排除生存者偏差，建议在 2025+ 样本外重测）"
+    },
+    {
+      "paper_title": "Look-Ahead-Bench: a Standardized Benchmark of Look-ahead Bias in Point-in-Time LLMs for Finance",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/benstaf/lookaheadbench",
+      "quality_score": 26,
+      "feasibility_score": 48,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文高层描述了基于 AI Hedge Fund 的多智能体角色架构，但 PDF 无附录、无 Prompt 模板；虽定位到官方及配套仓库，但代码内容本次未能静态读取验证。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Section 3.5",
+              "snippet": "specialized LLM-powered agents—including a Valuation Agent, Sentiment Agent, Fundamentals Agent, Technicals Agent"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 1, section_index",
+              "snippet": "appendix_pages: [], hyperparameter_pages: [], total_pages: 8"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "Search metadata: benstaf/lookaheadbench",
+              "snippet": "Code for the paper \"Look-Ahead-Bench\" arXiv:2601.13770 (language: TypeScript, stars: 9)"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "主仓库（TypeScript）及配套 Python 仓库（aihedgefund_lookaheadbench）与底座框架（ai-hedge-fund）均确认存在，但本次静态审计中所有仓库均返回 not_found，无法核验依赖与真实可执行链路。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 1, Abstract",
+              "snippet": "Code is available on GitHub: https://github.com/benstaf/lookaheadbench"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "Search metadata: benstaf/aihedgefund_lookaheadbench",
+              "snippet": "full_name: benstaf/aihedgefund_lookaheadbench, language: Python, stars: 6"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "inspect_github_repo / read_github_file",
+              "snippet": "status: not_found across lookaheadbench, aihedgefund_lookaheadbench, virattt/ai-hedge-fund"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "论文未披露 LLM 超参（temperature、max_iterations）、记忆管理与智能体调仓频率，且核心对比对象 PiT-Inference 系列为闭源专有模型。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 3, Section 2.4",
+              "snippet": "proprietary Point-In-Time LLMs designed for backtesting, such as those from PiT-Inference"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 3, Section 3.1",
+              "snippet": "Period P1: April 1, 2021 – September 30, 2021; Period P2: July 1, 2024 – December 31, 2024"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 1, section_index",
+              "snippet": "appendix_pages: [], hyperparameter_pages: []"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "定量基线（Buy&Hold、等权、3M动量、均值回归、50/100均线交叉、随机对照）与核心指标（收益率、Alpha、Alpha Decay）定义清晰易复算，但可见表格缺失 Sharpe/MaxDD 等风险指标。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Table 1",
+              "snippet": "Buy & Hold, Equal Weight, Momentum (3M), Mean Reversion, MA Crossover, Random Noise"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Section 3.4.3",
+              "snippet": "ranks tickers by their past 3-month total return and allocates equally to the top half"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Table 1",
+              "snippet": "P1 Return (%) | P1 Alpha (pp) | P2 Return (%) | P2 Alpha (pp) | Alpha Decay"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "标的池仅为 5 只美股大盘科技股且基线仅依赖日频行情，理论替换为 ETF 数据改动很小，但受限于仓库文件无法读取，实际数据加载模块解耦程度待人工确认。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 3, Section 3.2",
+              "snippet": "five large-cap technology stocks: AAPL, MSFT, GOOGL, NVDA, and TSLA"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Section 3.4.5",
+              "snippet": "holds a ticker only when its 50-day simple moving average is above its 100-day simple moving average"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "inspect_github_repo: benstaf/aihedgefund_lookaheadbench",
+              "snippet": "status: not_found (data loader modules could not be inspected)"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "核心对比模型 Pitinf-Small/Medium/Large 为 PiT-Inference 的闭源商业专有模型，无公开权重与透明定价，完整复现 Table 1 存在 API 获取门槛。",
+        "本次静态审计中 inspect_github_repo 与 read_github_file 对所有仓库（含 benstaf/lookaheadbench、benstaf/aihedgefund_lookaheadbench 与 virattt/ai-hedge-fund）均返回 not_found，未能完成真实源码、Prompts、依赖清单与回测脚本的静态核验。",
+        "论文正文及元数据无附录（appendix_pages 为空），未公开 Agent Prompt、LLM 超参（temperature/max_iterations）、智能体调仓频率与交易成本假设；且主链接仓库标注为 TypeScript，实际 Python 复现入口疑似分散在配套仓库 aihedgefund_lookaheadbench。"
+      ],
+      "adaptation_effort_estimate": "低-中（理论上仅需将 5 只美股 OHLCV 日频标的池替换为 ETF 列表并调整提示词/基本面因子接口；但因未能静态读取 aihedgefund_lookaheadbench 源码，需人工核查基本面/情绪数据源与 ETF 的兼容性，预计 0.5-2 天）",
+      "reproduction_cost_estimate": "中-高（开源模型分支仅需 LLM API，5 标的×两个 6 个月窗口在多智能体架构下若按高频/日频调用可能产生数千至数万次调用，API 预计 $10-$100；本地部署 Llama 3.1 70B 则需多卡 GPU；完整复现 Pitinf 专有模型还需额外商业订阅/API 预算）",
+      "lookahead_bias_risk": "高（本文专门量化前视偏差并实证标准 LLM 在 P1 窗口 2021-04 至 2021-09 存在严重记忆泄露，Alpha Decay 达 -15.25pp 至 -21.77pp；同时使用真实股票代码无匿名化且 5 只科技股标的池存在事后选择/幸存者偏差；此外以 2024 年下半年作为 P2 样本外窗口时，需警惕 DeepSeek 3.2 及更新模型自身知识截止期覆盖 2024 年导致 P2 亦被污染，建议切换至 2025+/2026+ 样本外重测）"
+    },
+    {
+      "paper_title": "From Flat to Hierarchical: Evolving Tree-structured Thoughts for Fine-grained Alpha Mining",
+      "usability_status": "prompts_only",
+      "repo_status": "not_found",
+      "repo_url": null,
+      "quality_score": 28,
+      "feasibility_score": 38,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "附录 G.2 公开了 System Prompt 及全部 6 个树演化算子 Prompts，但缺失 Thought-to-Code 代码生成 Prompt 及 seed_tree 示例。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix G.2 (System Prompt)",
+              "snippet": "Quantitative Factor Tree Semantic Generator"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 16, Appendix G.2 (Crossover Prompt)",
+              "snippet": "Crossover generates a new factor tree"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix G.1 (Framework)",
+              "snippet": "generate the corresponding executable code"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "未找到匹配的开源 GitHub 仓库（PDF 仅引用基线 gplearn），无源码、依赖或环境配置，需从零搭建完整执行链路与校验沙箱。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 11, References (extracted PDF links)",
+              "snippet": "https://github.com/trevorstephens/gplearn"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 9, Limitations",
+              "snippet": "necessitating additional validation and correction"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "演化主循环框架明确，但种群大小 N、变异概率 pR/pI/pF、停止条件、LLM 温度参数及非法输出修复重试逻辑均未披露。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix G.1 (Framework)",
+              "snippet": "Repeat until the predefined stop criteria are met."
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 14, Appendix G.1 (Framework)",
+              "snippet": "based on specified probabilities pR, pI, and pF"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "评估指标（IC、RankIC、ER）、数据集划分、8 个主流基线及 Top-50/Drop-5 策略均为量化标准，易于在本地重算。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Section 4.1.1 (Dataset)",
+              "snippet": "test set (2021/01/01-2024/01/01)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Section 4.2",
+              "snippet": "Top-50/Drop-5 trading strategy"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Table 1",
+              "snippet": "Table 1: Comparisons of IC and RankIC"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "仅依赖标准量价字段易于适配本地 ETF 数据，但正文 vwap 与 System Prompt 中 amount 字段命名存在不一致。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 5, Section 4.1.1 (Dataset)",
+              "snippet": "opening, closing, highest, lowest prices (OHLC)"
+            },
+            {
+              "source": "Paper PDF",
+              "location": "Page 15, Appendix G.2 (System Prompt)",
+              "snippet": "close, open, high, low, amount, volume"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "无公开 GitHub 仓库，仅文档披露核心树演化 Prompts，需从零复现全部工程代码（包括演化调度器、ASCII 树解析、Python 沙箱与回测模块）",
+        "附录 G.2 缺失关键的 Thought-to-Code（树思想转可执行代码）Prompt 模板及初始化示例 {seed_tree}",
+        "缺失核心控制流超参数与容错机制：种群规模 N、算子概率 (pR, pI, pF)、停止条件/迭代轮数、LLM temperature 及非法代码验证重试策略未见明确值",
+        "正文特征定义（vwap）与 System Prompt 叶子节点约束（amount）存在字段不一致，复现时需自行对齐"
+      ],
+      "adaptation_effort_estimate": "高（无开源仓库需从零开发整体框架，预计 2-4 人天；但底层数据接口仅需 OHLCV+amount/vwap，适配本地 ETF 数据本身仅需 1-2 小时）",
+      "reproduction_cost_estimate": "低至中（无需本地 GPU；原文对比表 Table 4 的 TreEvo Token 成本在截断页中不可见，按典型 N=10-20、10-20 轮估算单次单数据集运行约 220-840 次 LLM API 调用，DeepSeek V3/Qwen3-Max 约 $1-$10，若跑满 4 数据集×5 次重复使用闭源旗舰模型预计 $20-$80+）",
+      "lookahead_bias_risk": "中（论文测试集为 2021/01/01-2024/01/01，早于实验所用 Qwen3-Max、DeepSeek V3、Gemini 3 Pro、GPT-5.1 的知识截止日期，虽通过量价公式生成且 Prompt 禁止 return_t+1/close_t+1 等显式未来信息，但仍存在潜在的因子风格事后记忆泄露风险；此外因无代码无法核查指数成分股生存者偏差及手续费/滑点细节）"
+    },
+    {
+      "paper_title": "Cognitive Alpha Mining via LLM-Driven Code-Based Evolution",
+      "usability_status": "usable",
+      "repo_status": "not_found",
+      "repo_url": null,
+      "quality_score": 52,
+      "feasibility_score": 0,
+      "audit_dimensions": [],
+      "critical_blockers": [
+        "Evaluation runtime error: [WinError 10054] 远程主机强迫关闭了一个现有的连接。"
+      ],
+      "adaptation_effort_estimate": "Unknown (evaluation failed)",
+      "reproduction_cost_estimate": "",
+      "lookahead_bias_risk": ""
+    },
+    {
+      "paper_title": "Alpha-GPT 2.0: Human-in-the-Loop AI for Quantitative Investment",
+      "usability_status": "usable",
+      "repo_status": "found",
+      "repo_url": "https://github.com/parthmodi152/alpha-gpt",
+      "quality_score": 22,
+      "feasibility_score": 26,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "论文仅给出概念架构图而未公开任何实际 Prompts、API Schema 或 SOP；社区仓库提供了 RD-Agent 风格的因子假设/生成/编码三组 Prompt，但缺失 Alpha Synthesis 与 Alpha Analysis 层。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Figure 2",
+              "snippet": "System Prompt / API Schema / RAG Index"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 17-18",
+              "snippet": "Alpha-GPT 2.0 ... arxiv.org/pdf/2402.09746v1"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/prompts/alpha_prompts.py, Line 2",
+              "snippet": "ALPHA_SYSTEM_PROMPT = \"\"\"You are a quantitative"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/agents/alpha_generator_agent.py, Line 18",
+              "snippet": "Following RD Agent's approach, this agent:"
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "社区仓库为严重不完整的半成品（WIP）：README 提及的 requirements.txt 与 main.py 不存在，pyproject.toml 缺失核心量化库，且 graph.py 存在 checkpointer 类型错误导致无法直接拉起。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Line 8",
+              "snippet": "This repository is currently a work in progress."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 35 & 41",
+              "snippet": "pip install -r requirements.txt / python main.py"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 11-25",
+              "snippet": "langgraph>=0.2.6, openai>=1.55.0, sqlalchemy"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/graph.py, Lines 40-42",
+              "snippet": "graph = workflow.compile(checkpointer=checkpointer)"
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "论文未披露 SOP 内容、记忆截断策略及停止条件；社区仓库虽硬编码了 gpt-4o 与 temperature，但工作流仅为单向线性链，无迭代反思循环边与 max_iterations 终止逻辑。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 2, Section 2",
+              "snippet": "prepared standard SOPs ... for each layer"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/agents/alpha_generator_agent.py, Lines 26-32",
+              "snippet": "ChatOpenAI(model=\"gpt-4o\", temperature=0.4)"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/graph.py, Lines 29-33",
+              "snippet": "alpha_generator -> alpha_coder -> __end__"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/agents/user_input_agent.py, Line 17",
+              "snippet": "Momentum-based strategy using volume and closing"
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "论文为 4 页架构概述，无任何实验表格、基线对比或回测指标；社区仓库仅有回测结果入库表结构而无真实回测或指标计算脚本，集成测试仍为模板占位符。",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Pages 1-4 (Full PDF)",
+              "snippet": "total_pages: 4, appendix_pages: []"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/database/operations/backtest_operations.py, Lines 64-67",
+              "snippet": "information_ratio / annualized_return / ic"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "tests/integration_tests/test_graph.py, Line 10",
+              "snippet": "res = await graph.ainvoke({\"changeme\": \"some_val\"})"
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "仓库中完全不存在数据加载模块（data_loader），仅在代码生成 Prompt 中硬编码了 Qlib 风格 HDF5（daily_pv.h5）接口约定，需从零构建 ETF 数据适配器。",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "Repository File Tree (41 files)",
+              "snippet": "data_loader_related_files: []"
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "src/agent/prompts/alpha_coder_prompts.py, Line 52",
+              "snippet": "df = pd.read_hdf(\"daily_pv.h5\", key=\"data\")"
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [
+        "无官方开源仓库：论文（4 页）未提供 GitHub 链接、附录、系统 Prompts、SOP、超参数或实验结果，仅检索到引用该论文的非官方社区半成品仓库 parthmodi152/alpha-gpt（另注：高星 imbue-bit/AlphaGPT 为无关的加密货币 DRL 因子项目）。",
+        "核心执行链路缺失（半成品/部分空壳仓库）：parthmodi152/alpha-gpt 仅含 3 个 RD-Agent 风格的 Prompt 与 LLM 调用封装，缺失生成代码执行沙箱、PyGAD 遗传规划、Zipline/Alphalens 回测及评估指标计算脚本，且 README 声明的 requirements.txt 与 main.py 均不存在。",
+        "Alpha-GPT 2.0 架构覆盖严重不足：完全缺失 Alpha Synthesis 层（10+ 主流 ML 模型批训练基准）及 Alpha Analysis 层（十亿级实体金融行为知识图谱与 Think-on-Graph 推理）。",
+        "存在阻断性工程缺陷：src/agent/graph.py 将非 BaseCheckpointSaver 子类的 AlphaGPTCheckpointer 直接传入 workflow.compile(checkpointer=...)；pyproject.toml 缺失 pandas/numpy/zipline/alphalens/pygad 等量化依赖；集成测试仍为 template 占位代码。"
+      ],
+      "adaptation_effort_estimate": "高（预计需数周从零补齐：仓库无 data_loader.py 与执行/回测引擎，需自行实现 ETF 数据加载器以适配 (datetime, instrument) MultiIndex 格式、因子代码执行沙箱、回测评估脚本及缺失的 Synthesis/Analysis 两层）",
+      "reproduction_cost_estimate": "高（若仅跑通社区仓库现有单轮 3 节点 LLM 流程约 7 次 GPT-4o 调用，成本 <$0.5 且无需 GPU；但完整复现论文所述 3 层架构、20 轮 GP 搜索、10+ ML 模型批训练与十亿级实体金融知识图谱 Think-on-Graph 推理需企业级数据/图基础设施及大规模 API/算力投入）",
+      "lookahead_bias_risk": "无法确认（论文未披露任何回测时间窗口、数据集、实验结果或具体 LLM 版本，无法评估预训练知识泄露；社区仓库硬编码 gpt-4o 且无回测执行代码，若在 2024 年前历史行情上补齐回测需警惕潜在知识泄露风险）"
+    }
+  ],
+  "scores": [
+    {
+      "paper_title": "R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric Factors and Model Joint Optimization",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 25,
+        "B": 25,
+        "C": 16,
+        "D": 15,
+        "E": 15,
+        "base_total": 96
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献即为面向真实股票市场的多智能体因子挖掘与模型联合优化框架（R&D-Agent-Quant），与 Multi-Agent Alpha Mining 完全匹配。"
+      },
+      "final_score": 96,
+      "top_strength": "由 MSRA 团队提出并发表于 NeurIPS 2025，结合 Qlib 与开源代码库 RD-Agent 实现了端到端可复现的因子-模型协同自动化研发闭环，学术引用已达 76 次。",
+      "top_weakness": "当前可读正文摘录仅覆盖前 3 页，尚无法直接核验其实验部分的交易成本/滑点假设、样本外切分细节及与 Fama-French 等经典因子模型的对比结果。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaCrafter: Harnessing Multi-Agent Workflows for Cross-Sectional Quantitative Trading",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 20,
+        "B": 20,
+        "C": 16,
+        "D": 10,
+        "E": 10,
+        "base_total": 76
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献为基于结构化执行Harness的多智能体系统（含Miner Cluster因子挖掘与Screener信号筛选），并明确在CSI 300与S&P 500截面量化交易中验证。"
+      },
+      "final_score": 76,
+      "top_strength": "首创Harness驱动的量化多智能体框架，用可编程策略规范、显式验证阈值与持久记忆替代松散Prompt流程，已被AAAI 2027录用并开源代码，显著降低跨模型与跨试验方差。",
+      "top_weakness": "当前可检视正文片段止于第4页，尚未核验完整实验章节中的交易成本/滑点假设、经典因子模型对比及GitHub仓库端到端回测脚本与活跃度细节。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaPareto: Formulaic Alpha Discovery with LLM-Guided Multi-Objective Reinforcement Learning",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 25,
+        "B": 20,
+        "C": 16,
+        "D": 4,
+        "E": 10,
+        "base_total": 75
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "该工作专门针对量化交易中的公式化 Alpha 挖掘并进行了真实市场验证，但采用的是 LLM 作为状态编码器辅助单一强化学习 Agent（而非多智能体协作架构）。"
+      },
+      "final_score": 60,
+      "top_strength": "发表于 NeurIPS 2026，创新性地将 LLM 语义编码与 Pareto 正则化多目标强化学习结合，从理论上将非平稳因子挖掘 MDP 转化为条件平稳的多目标 MDP。",
+      "top_weakness": "采用单 Agent 架构而非 Multi-Agent 系统，且作为 2026 年最新发布的 arXiv 论文尚缺乏可查证的 GitHub Stars 与引用反馈，同时摘要节选外实验细节（如交易成本、滑点与经典因子模型对比）未在可读片段中完全核实。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaAgent: LLM-Driven Alpha Mining with Regularized Exploration to Counteract Alpha Decay",
+      "access_status": "accessible",
+      "access_source": "Semantic Scholar OA",
+      "base_scores": {
+        "A": 20,
+        "B": 5,
+        "C": 16,
+        "D": 15,
+        "E": 10,
+        "base_total": 66
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献即提出基于 LLM 驱动多智能体的自主因子挖掘框架（AlphaAgent），通过 AST 相似度、假设对齐与复杂度正则化缓解 Alpha 衰减，并在中证 500 与标普 500 量化市场验证。"
+      },
+      "final_score": 66,
+      "top_strength": "发表于 KDD 2025 且已获得 96 次引用及头部券商金工研报关注，创新性引入 AST 原创性与复杂度正则化以及假设-因子语义对齐机制，在跨市场（中证 500 与标普 500）四年牛熊周期中验证了抗衰减能力。",
+      "top_weakness": "当前可获取元数据与摘要中未附带开源代码仓库或工程复现细节，且缺乏对交易成本/滑点假设及经典因子模型对比的明确披露。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "FactorMiner: A Self-Evolving Agent with Skills and Experience Memory for Financial Alpha Discovery",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 20,
+        "B": 10,
+        "C": 10,
+        "D": 4,
+        "E": 10,
+        "base_total": 54
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "本文提出专门面向公式化 Alpha 因子挖掘的单智能体自进化框架（结合模块化 Skill 与经验记忆），但并非多智能体协作系统。"
+      },
+      "final_score": 43,
+      "top_strength": "被 KDD '26 录用，由清华 SIGS、鹏城实验室及港中深金融研究院团队提出，创新性地将模块化 Skill、经验记忆与 Ralph Loop 结合用于解决因子库膨胀下的高相关性冗余问题。",
+      "top_weakness": "未确认 FactorMiner 自身的公开开源代码仓库，且受限于工具返回的 PDF 节选范围，无法核实完整的样本外回测、交易成本假设及经典因子模型对比细节。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "Navigating the Alpha Jungle: An LLM-Powered MCTS Framework for Formulaic Factor Mining",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 10,
+        "C": 16,
+        "D": 10,
+        "E": 10,
+        "base_total": 52
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "该论文提出的是结合 MCTS 与单 LLM（而非多智能体协作）的框架，但专门针对量化投资中的公式化 Alpha 因子挖掘任务并在真实股票市场验证。"
+      },
+      "final_score": 42,
+      "top_strength": "由清华交叉信息研究院团队提出，将回测定量反馈与频繁子树规避机制融入 LLM+MCTS 公式化因子搜索，并已被东吴证券等头部券商金工团队作为核心方法论进行本地化扩展与实践。",
+      "top_weakness": "目前仍为 arXiv 预印本且未提供可复现的开源代码仓库，同时受限于可读摘要范围，无法确认完整实证中是否纳入交易成本、滑点及经典因子模型对比。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "CosmosAlpha: Multi-Relational Graph Search with Pareto-Guided Exploration for LLM-Driven Alpha Mining",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 20,
+        "C": 16,
+        "D": 4,
+        "E": 10,
+        "base_total": 56
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "虽非多智能体协作架构，但为专门针对量化 Alpha 因子挖掘的 LLM 驱动图搜索框架，并在沪深300与中证500上完成实证验证。"
+      },
+      "final_score": 45,
+      "top_strength": "创新性地引入融合血缘关系、表达式结构相似度与截面暴露相关性的多关系因子图，并结合 Graph Flow 与 Pareto 多目标引导搜索显著优于受控 MCTS 基线且已开源代码。",
+      "top_weakness": "目前仍为未经过同行评审的 arXiv 预印本，开源仓库尚缺乏高热度社区验证，且公开正文节选中未体现交易成本/滑点假设与经典多因子模型对比。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "Automate Strategy Finding with LLM in Quant investment",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 20,
+        "B": 20,
+        "C": 16,
+        "D": 15,
+        "E": 10,
+        "base_total": 81
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献为结合 LLM 与风险感知多智能体系统的三阶段自动化 Alpha 因子挖掘与动态策略优化框架，并明确在美股及 A 股（SSE50）真实市场完成量化回测验证。"
+      },
+      "final_score": 81,
+      "top_strength": "高度契合方向锚点，完整构建了从 LLM 种子因子挖掘、多智能体市场状态评估到动态权重优化的端到端框架，公开代码仓库且引用量达 54（发表于 EMNLP）。",
+      "top_weakness": "当前可获取摘要与正文节选中未明确核实交易成本/滑点建模、与经典因子模型（如 Fama-French）的对比检验以及开源代码的数据管道端到端可复现细节。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaDiverse: Post-Training Local Quantitative Research Agents for Diverse Exploration in Alpha Factor Mining",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 10,
+        "C": 16,
+        "D": 2,
+        "E": 10,
+        "base_total": 44
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献即为面向 Alpha 因子挖掘的多智能体系统（Planner 与 Realizer 本地化后训练），并在四个中国股票宇宙上进行了实证验证，与研究方向高度吻合。"
+      },
+      "final_score": 44,
+      "top_strength": "首创结合两级多样性探索、SFT 与联合 GRPO 后训练本地多智能体进行 Alpha 因子挖掘，并通过严格的内外期分离避免测试集调优。",
+      "top_weakness": "目前为刚发布的 arXiv 预印本且未开源代码仓库或社区验证反馈，同时因可读摘要截断至第 4 页未能核实交易成本假设及经典因子模型对比细节。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaSchema: Exploring the Space of Trading Semantics for LLM-Based Alpha Mining",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 5,
+        "C": 10,
+        "D": 4,
+        "E": 2,
+        "base_total": 27
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "专门针对量化 Alpha Mining 任务，采用单 LLM 翻译与代理模型语义空间搜索相结合的框架，而非多智能体协同架构。"
+      },
+      "final_score": 22,
+      "top_strength": "提出显式交易语义 Schema 空间并将探索与代码实现解耦，配合代理模型指导搜索并在中国股市验证了跨 LLM 的稳健性。",
+      "top_weakness": "缺乏开源代码仓库、工程实现细节与作者机构信息，且当前可读摘要未披露样本外检验、交易成本假设或经典因子基准对比。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaLogics: A Market Logic-Driven Multi-Agent System for Scalable and Interpretable Alpha Factor Generation",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 10,
+        "C": 16,
+        "D": 4,
+        "E": 5,
+        "base_total": 41
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献即为市场逻辑驱动的多智能体系统用于可扩展且可解释的 Alpha 因子挖掘，并在 CSI 500 与 S&P 500 量化交易场景中完成实证验证。"
+      },
+      "final_score": 41,
+      "top_strength": "创新性地将市场逻辑（Market Logic）作为显式、可编译、可迭代优化的研究对象，构建了逻辑提取—因子生成—逻辑演化闭环，并在中美双市场样本外扣费回测中取得显著超额收益（CSI 500 年化超额 16.72%、IR=1.53，S&P 500 年化超额 13.75%、IR=1.27）。",
+      "top_weakness": "当前为 arXiv 预印本且未附带开源代码仓库链接（复现门槛较高），同时可见正文摘录中未明确证实是否与 Fama-French 等经典多因子定价模型进行直接基准对比。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "Look-Ahead-Bench: a Standardized Benchmark of Look-ahead Bias in Point-in-Time LLMs for Finance",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 20,
+        "C": 16,
+        "D": 4,
+        "E": 5,
+        "base_total": 51
+      },
+      "relevance": {
+        "coefficient": 0.5,
+        "reason": "论文核心贡献是基于开源多智能体交易框架构建大语言模型前视偏差（Look-Ahead Bias）评测基准，属于AI在量化金融中的实证评估工具，而非专门的多智能体因子挖掘或Alpha生成架构。"
+      },
+      "final_score": 26,
+      "top_strength": "首次通过双时期（样本内/样本外）Alpha Decay指标结合真实交易工作流标准化量化评估金融LLM与Point-in-Time模型的前视偏差，并开源了基准代码。",
+      "top_weakness": "回测股票池仅涵盖5只美股大型科技股且时间跨度较短（各6个月），缺乏交易成本/滑点假设及经典因子模型（如Fama-French）对比，且部分被测PiT模型为闭源商业模型。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "From Flat to Hierarchical: Evolving Tree-structured Thoughts for Fine-grained Alpha Mining",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 5,
+        "C": 10,
+        "D": 4,
+        "E": 10,
+        "base_total": 35
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "该论文专门针对量化交易 Alpha Mining 提出 LLM 驱动的树结构思维进化框架（TreEvo），但属于单 LLM 进化搜索范式而非 Multi-Agent 协作架构。"
+      },
+      "final_score": 28,
+      "top_strength": "提出层次化树结构思维表示与对应进化算子以缓解扁平文本的位置偏置，并在中美四个真实股票市场数据集上验证了相对传统方法与 LLM-EA 基线的搜索效率与因子表现优势。",
+      "top_weakness": "目前仅为 arXiv 预印本且未见项目自身开源代码仓库（所检出链接为第三方基线 gplearn），同时返回的正文摘录止于第 3.2 节，缺乏完整 Prompt/参数细节及交易成本、滑点、样本外回测与经典因子模型对比等实证细节。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "Cognitive Alpha Mining via LLM-Driven Code-Based Evolution",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 20,
+        "B": 10,
+        "C": 10,
+        "D": 2,
+        "E": 10,
+        "base_total": 52
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "核心贡献为结合七层智能体层级结构、多智能体质量检查器与代码级进化的 LLM 多智能体 Alpha 挖掘框架（CogAlpha），并在 3 个市场 5 个股票数据集上进行量化验证。"
+      },
+      "final_score": 52,
+      "top_strength": "研究方向与多智能体量化 Alpha 挖掘高度契合，创新性地将代码级因子表示、进化搜索、七层智能体层级与多智能体质量审查相结合，并由港大计算与数据科学学院及中国移动九天研究院团队完成且标注发表于 ACL。",
+      "top_weakness": "未提供作者自身开源代码仓库且缺乏可验证的社区 Stars/复现反馈，同时受限于 OA 工具仅返回前 3 页摘录，无法核实第 4 节具体的交易成本/滑点假设、样本外回测细节及经典因子模型对比。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "Alpha-GPT 2.0: Human-in-the-Loop AI for Quantitative Investment",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 6,
+        "B": 5,
+        "C": 2,
+        "D": 4,
+        "E": 10,
+        "base_total": 27
+      },
+      "relevance": {
+        "coefficient": 0.8,
+        "reason": "核心框架明确采用 Multi-Agent 架构覆盖量化投资中的 Alpha Mining、Modeling 与 Analysis 全流程，但当前可读文本为未完成的 Draft 摘录且缺乏量化交易场景实证验证。"
+      },
+      "final_score": 22,
+      "top_strength": "由 HKUST 与 IDEA Research（Alpha-GPT 团队）提出，清晰设计了 Human-in-the-Loop 多智能体协同的 Alpha 挖掘、建模与分析三层闭环架构。",
+      "top_weakness": "本文为标记“Draft. Work in progress”的 arXiv 预印本（无开源代码、Prompt 模板或伪代码），且可读内容止于第 3 页系统架构描述，缺乏任何回测与定量实证验证。",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    }
+  ],
+  "inaccessible": [
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "深度学习系列之四：从人工写因子到 AI 写因子：LLM-MCTS 驱动的可解释因子迭代框架",
+        "doi": null,
+        "authors": [
+          "于明明",
+          "东吴证券研究所"
+        ],
+        "year": 2026,
+        "venue": "东吴证券研究所",
+        "abstract_snippet": "本报告构建 LLM-MCTS 可解释因子迭代框架：MCTS 负责公式或代码搜索树中的选择、扩展、评测与回传，LLM 负责生成金融假说、可执行表达式或 Python 函数、机制解释及数据合法性审查，形成闭环。在日频 29 个 Seed 改造中 25/29 至少搜索到样本外更优候选；低频批量挖掘产出 143 个样本内外双优因子（去重 123 个）；高频分钟挖掘中“高量脉冲次数”OOS RankIC 达 0.0744。",
+        "discovery_method": "report_self",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": "C:\\Users\\zhhao\\Desktop\\26 WInter\\SearchAgent\\reports\\20260623_东吴证券_金工专题报告：深度学习系列之四-从人工写因子到AI写因子-LLM-MCTS驱动的可解释因子迭代框架.pdf",
+        "source_report": "20260623_东吴证券_金工专题报告：深度学习系列之四-从人工写因子到AI写因子-LLM-MCTS驱动的可解释因子迭代框架.pdf",
+        "report_context": "研报本体（完整阐述并实证 LLM-MCTS 驱动的因子迭代系统，包含 MCTS 控制层、LLM 生成与逻辑审查层、回测评测层及经验库反馈闭环）"
+      },
+      "missing_critical_info": [
+        "不可用：未找到匹配的开源 GitHub 仓库，且正文/附录中无法获取完整可复现的系统 Prompts",
+        "关键实现细节缺失：全文未披露所使用的基础 LLM 型号/版本、temperature、max_tokens、记忆截断机制、经验库更新规则及高频模块 MCTS 超参",
+        "核心工具函数与回测清洗口径未公开：报告仅引用 select_node、evaluate_alpha、refiner、read_year_vars、daily_sum 等内部函数名，缺少 Wind 数据清洗（ST/退市/涨跌停/复权）规则",
+        "报告内部统计存在轻微前后不一致：第1页摘要称候选池层面“25/29个 Seed至少搜索到过样本外优于原始 Seed的候选”，而第25页表20称“29/29（100.0%）”"
+      ],
+      "fallback_action": "Excluded as unusable (open-source repo or complete reproducible prompts required)."
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "QuantaAlpha: An Evolutionary Framework for LLM-Driven Alpha Mining",
+        "doi": "10.48550/arXiv.2602.07085",
+        "authors": [
+          "Jun Han",
+          "Shuo Zhang",
+          "Wei Li",
+          "Yifan Dong",
+          "Tu Hu",
+          "Yumo Zhu",
+          "Xiaomin Yu",
+          "Xin Guo"
+        ],
+        "year": 2026,
+        "venue": "arXiv"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "Hubble: An LLM-Driven Agentic Framework for Safe, Diverse, and Reproducible Alpha Factor Discovery",
+        "doi": "10.48550/arXiv.2604.09601",
+        "authors": [
+          "Runze Shi",
+          "Shengyu Yan",
+          "Yuecheng Cai",
+          "Chengxi Lv"
+        ],
+        "year": 2026,
+        "venue": "arXiv",
+        "abstract_snippet": "Automated alpha discovery is difficult because the search space of formulaic factors is combinatorial, the signal-to-noise ratio in daily equity data is low, and unconstrained program generation is op",
+        "discovery_method": "report_reference",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": null,
+        "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+        "report_context": "研报第4、9页提及；参考文献[8]"
+      },
+      "missing_critical_info": [
+        "不可用：未找到匹配的开源 GitHub 仓库，且正文/附录中无法获取完整可复现的系统 Prompts",
+        "论文明确出于商业/生产保密考量未公开精确因子公式、算子全集与核心超参数（Page 14: On formula disclosure）",
+        "评分函数中惩罚/奖励项系数（λ_c, λ_s, λ_f, λ_n）仅为概念分解，缺失实际运行时数值及 base score 权重定义"
+      ],
+      "fallback_action": "Excluded as unusable (open-source repo or complete reproducible prompts required)."
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "Chain-of-Alpha: Unleashing the Power of Large Language Models for Alpha Mining in Quantitative Trading",
+        "doi": "10.48550/arXiv.2508.06312",
+        "authors": [
+          "Lang Cao"
+        ],
+        "year": 2025,
+        "venue": "arXiv"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "AlphaEval: A Comprehensive and Efficient Evaluation Framework for Formula Alpha Mining",
+        "doi": "10.48550/arXiv.2508.13174",
+        "authors": [
+          "Hongjun Ding",
+          "Binqi Chen",
+          "Jinsheng Huang",
+          "Taian Guo",
+          "Zhengyang Mao",
+          "Guoyi Shao",
+          "Lutong Zou",
+          "Luchen Liu"
+        ],
+        "year": 2025,
+        "venue": "arXiv"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "FAMA: Can large language models mine interpretable financial factors more effectively? A neural-symbolic factor mining agent model",
+        "doi": null,
+        "authors": [
+          "Z. Li"
+        ],
+        "year": 2024,
+        "venue": "Findings of the Association for Computational Linguistics (ACL Findings)"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "QuantAgent: Seeking Holy Grail in Trading by Self-Improving Large Language Model",
+        "doi": "10.48550/arXiv.2402.03755",
+        "authors": [
+          "Saizhuo Wang",
+          "Hang Yuan",
+          "Lionel M. Ni",
+          "Jian Guo"
+        ],
+        "year": 2024,
+        "venue": "arXiv",
+        "abstract_snippet": "Autonomous agents based on Large Language Models (LLMs) that devise plans and tackle real-world challenges have gained prominence. However, tailoring these agents for specialized domains like quantitat",
+        "discovery_method": "report_body",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": null,
+        "source_report": "20260630_东方证券_量化研究参考系列之九：大语言模型驱动因子挖掘的模型演进与框架梳理.pdf",
+        "report_context": "研报第9-10页提及"
+      },
+      "missing_critical_info": [
+        "不可用：未找到匹配的开源 GitHub 仓库，且正文/附录中无法获取完整可复现的系统 Prompts",
+        "自研运行时框架 idea-factor 未开源，缺失 Writer/Judge/Reviewer 完整实现、回测评估脚本及环境依赖配置",
+        "关键超参数与黑盒细节缺失（未明确 T、K、β、LLM 快照版本、temperature、embedding 检索与 KB 校验规则）",
+        "附录示例因子代码出现 pandas .shift(-1) / .shift(-2) 疑似未来函数与逻辑错误（Page 13-14），缺乏有效静态验证保障"
+      ],
+      "fallback_action": "Excluded as unusable (open-source repo or complete reproducible prompts required)."
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "GPT-Signal: Generative AI for Semi-automated Feature Engineering in the Alpha Research Process",
+        "doi": "10.48550/arXiv.2410.18448",
+        "authors": [
+          "Yining Wang",
+          "Jinman Zhao",
+          "Yuri Lawryshyn"
+        ],
+        "year": 2024,
+        "venue": "arXiv"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "LLMFactor: Extracting Profitable Factors through Prompts for Explainable Stock Movement Prediction",
+        "doi": "10.48550/arXiv.2406.10811",
+        "authors": [
+          "Meiyun Wang",
+          "Kiyoshi Izumi",
+          "Hiroki Sakaji"
+        ],
+        "year": 2024,
+        "venue": "arXiv"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "FactorMAD: A Multi-Agent Debate Framework Based on Large Language Models for Interpretable Stock Alpha Factor Mining",
+        "doi": "10.1145/3768292.3770377",
+        "authors": [
+          "Yi-Tong Duan",
+          "Chuheng Zhang",
+          "Jian Li"
+        ],
+        "year": 2025,
+        "venue": "International Conference on AI in Finance"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "Multi-Agent LLM Framework for Formulaic Alpha Generation and Selection in Quantitative Trading",
+        "doi": "10.1109/BigData66926.2025.11400963",
+        "authors": [
+          "Qizhao Chen",
+          "Hiroaki Kawashima"
+        ],
+        "year": 2025,
+        "venue": "BigData Congress [Services Society]"
+      },
+      "missing_critical_info": [
+        "无法通过开放获取 API 读取论文全文或关键方法论细节"
+      ],
+      "fallback_action": "请通过机构权限手动下载 PDF 或联系作者获取原文"
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "FactorEngine: A Program-level Knowledge-Infused Factor Mining Framework for Quantitative Investment",
+        "doi": "10.48550/arXiv.2603.16365",
+        "authors": [
+          "Qin-Hong Lin",
+          "Rui-Tao Feng",
+          "Ying-Lun Feng",
+          "Zhen-Li Huang",
+          "Yu-Kun Chen",
+          "Zhong-Liang Yang",
+          "Lin-Na Zhou",
+          "Bin-Jie Fei"
+        ],
+        "year": 2026,
+        "venue": "arXiv.org",
+        "abstract_snippet": "We study alpha factor mining, the automated discovery of predictive signals from noisy, non-stationary market data-under a practical requirement that mined factors be directly executable and auditable, and that the discovery process remain computationally tractable at scale...",
+        "discovery_method": "semantic_search",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": null,
+        "source_report": null,
+        "report_context": null
+      },
+      "missing_critical_info": [
+        "不可用：未找到匹配的开源 GitHub 仓库，且正文/附录中无法获取完整可复现的系统 Prompts",
+        "缺失 Bootstrapping（研报提取-验证-代码生成）与 Macro Mutation / CoE 的完整 Prompt 模板及输入输出契约",
+        "未公开 FE-report 实验所用的 2017 年前中文卖方量化研究报告种子数据集",
+        "缺失验证修复循环上限、UCT 参数、精英因子阈值 τ 及上下文截断规则，无法确定控制流行为"
+      ],
+      "fallback_action": "Excluded as unusable (open-source repo or complete reproducible prompts required)."
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "AlphaPilot: Multi-Turn Tool-Using LLM Agents for Adaptive Alpha Mining with Reinforcement Learning",
+        "doi": "10.48550/arXiv.2610.15488",
+        "authors": [
+          "Pei-Qi Jiang",
+          "Fan Zhang",
+          "Xin Xu",
+          "Tian-Long Chen",
+          "Can Yang"
+        ],
+        "year": 2026,
+        "venue": "arXiv.org",
+        "abstract_snippet": "Formulaic alpha mining seeks interpretable expressions that rank assets by future returns. The task is challenging because it demands simultaneous processing of unstructured market descriptions, historical data, and quantitative evaluation of candidate factors, yet most existing methods exploit only a subset of these signals...",
+        "discovery_method": "semantic_search",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": null,
+        "source_report": null,
+        "report_context": null
+      },
+      "missing_critical_info": [
+        "Scoring runtime error: 402 RESOURCE_EXHAUSTED. {'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please go to AI Studio at https://aistudio.google.com/projects to manage your project and billing. Adding funds can also move you to a higher tier with higher rate limits. See your progress at https://aistudio.google.com/billing. For billing questions, contact Cloud Billing support. Learn more at https://aistudio.google.com/docs/billing#prepay. ', 'status': 'RESOURCE_EXHAUSTED'}}"
+      ],
+      "fallback_action": "Inspect error log and retry this paper."
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "AI Trading's Alpha Singularity: Emergent Market Reasoning through Agent-to-Agent Self-Evolution",
+        "doi": "10.48550/arXiv.2606.29194",
+        "authors": [
+          "Yu-Qi Li",
+          "Si-Yuan Liu",
+          "Bing-Jun Liu"
+        ],
+        "year": 2026,
+        "venue": "arXiv.org",
+        "abstract_snippet": "Automated alpha mining holds the scoring function fixed and varies the search algorithm over it. A search that converges against a fixed scorer overfits whatever the scorer cannot penalize, a primary cause of the out-of-sample generalization gap. We treat the scoring function as a search artifact alongside the alpha factors...",
+        "discovery_method": "semantic_search",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": null,
+        "source_report": null,
+        "report_context": null
+      },
+      "missing_critical_info": [
+        "Scoring runtime error: 402 RESOURCE_EXHAUSTED. {'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please go to AI Studio at https://aistudio.google.com/projects to manage your project and billing. Adding funds can also move you to a higher tier with higher rate limits. See your progress at https://aistudio.google.com/billing. For billing questions, contact Cloud Billing support. Learn more at https://aistudio.google.com/docs/billing#prepay. ', 'status': 'RESOURCE_EXHAUSTED'}}"
+      ],
+      "fallback_action": "Inspect error log and retry this paper."
+    },
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "VST: Verifiable Structured Transport for Auditable Agent-to-Agent Alpha Discovery",
+        "doi": "10.48550/arXiv.2609.07065",
+        "authors": [
+          "Yu-Qi Li",
+          "Si-Yuan Liu",
+          "Bing-Jun Liu"
+        ],
+        "year": 2026,
+        "venue": "arXiv.org",
+        "abstract_snippet": "Agent-to-agent (A2A) alpha discovery is slowed by repeated feedback cycles between mining and evaluation agents, whose hand-offs, in contemporary LLM multi-agent systems, are free-form natural-language messages that carry no stable contract and cannot be replayed...",
+        "discovery_method": "semantic_search",
+        "github_repo": null,
+        "pdf_url": null,
+        "local_file_path": null,
+        "source_report": null,
+        "report_context": null
+      },
+      "missing_critical_info": [
+        "Scoring runtime error: 402 RESOURCE_EXHAUSTED. {'error': {'code': 402, 'message': 'Your prepayment credits are depleted. Please go to AI Studio at https://aistudio.google.com/projects to manage your project and billing. Adding funds can also move you to a higher tier with higher rate limits. See your progress at https://aistudio.google.com/billing. For billing questions, contact Cloud Billing support. Learn more at https://aistudio.google.com/docs/billing#prepay. ', 'status': 'RESOURCE_EXHAUSTED'}}"
+      ],
+      "fallback_action": "Inspect error log and retry this paper."
+    }
+  ],
+  "summary": "Top pick: R&D-Agent-Quant: A Multi-Agent Framework for Data-Centric Factors and Model Joint Optimization (Q=96, F=84, combined=90, repo=found); Key risk/note: 无致命熔断项；需注意的次级工程问题：(1) rdagent/scenarios/qlib/proposal/bandit.py 第 44 行键名 \"1day.excess_return_with_cost.annualized_return \" 末尾多出一个空格，会导致 Bandit 奖励提取中 ARR 静默回退为 0.0；(2) Qlib 回测默认依赖 Docker（QTDockerEnv）或独立 Conda 环境，且 requirements.txt 大多数依赖未锁版本；(3) 论文正文默认配置与仓库默认值（temperature、embedding 模型）略有差异。. Evaluated 15 accessible papers; 15 inaccessible.",
+  "log_file": "logs\\runs\\79006ed4.log",
+  "trace_file": "logs\\runs\\79006ed4_trace.jsonl"
+}

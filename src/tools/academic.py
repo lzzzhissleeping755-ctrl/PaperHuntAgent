@@ -2,9 +2,14 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import logging
 import re
+import subprocess
+import sys
+import tempfile
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -25,6 +30,23 @@ CORE_BASE = "https://api.core.ac.uk/v3"
 
 GITHUB_URL_RE = re.compile(r"https?://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+")
 ARXIV_ID_RE = re.compile(r"(\d{4}\.\d{4,5})(?:v\d+)?")
+_PDF_DOWNLOAD_TIMEOUT_SEC = 60
+_PDF_EXTRACT_TIMEOUT_SEC = 30
+_PDF_EXTRACT_MAX_BYTES = 40 * 1024 * 1024  # 40 MB safety cap
+
+_PDF_WORKER_SCRIPT = (
+    "import json, sys\n"
+    "from pypdf import PdfReader\n"
+    "path = sys.argv[1]\n"
+    "max_pages = int(sys.argv[2])\n"
+    "reader = PdfReader(path)\n"
+    "pages = []\n"
+    "for idx, page in enumerate(reader.pages[:max_pages], start=1):\n"
+    "    txt = (page.extract_text() or '').strip()\n"
+    "    if txt:\n"
+    "        pages.append({'page': idx, 'text': txt})\n"
+    "sys.stdout.buffer.write(json.dumps(pages, ensure_ascii=False).encode('utf-8'))\n"
+)
 
 
 class AcademicTools:
@@ -36,6 +58,8 @@ class AcademicTools:
         self.session.headers.update(
             {"User-Agent": "PaperResearchPipeline/0.2 (Academic Research Tool)"}
         )
+        self._pdf_cache: dict[str, list[dict[str, Any]]] = {}
+        self._pdf_cache_dir = config.outputs_dir / "cache" / "pdf_text"
 
     def _s2_headers(self) -> dict[str, str]:
         headers: dict[str, str] = {}
@@ -526,23 +550,139 @@ class AcademicTools:
                     return item
         return None
 
+    @classmethod
+    def _normalize_pdf_cache_key(cls, pdf_url: str) -> str:
+        clean = pdf_url.strip()
+        if "arxiv.org/pdf/" in clean.lower():
+            m = ARXIV_ID_RE.search(clean)
+            if m:
+                return f"arxiv:{m.group(1)}"
+        return f"url:{clean}"
+
+    def _pdf_cache_path(self, key: str) -> Path:
+        digest = hashlib.sha256(key.encode("utf-8")).hexdigest()[:20]
+        return self._pdf_cache_dir / f"{digest}.json"
+
+    def _load_pdf_cache(self, key: str) -> list[dict[str, Any]] | None:
+        if key in self._pdf_cache:
+            return self._pdf_cache[key]
+        path = self._pdf_cache_path(key)
+        if not path.exists():
+            return None
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data, list):
+                self._pdf_cache[key] = data
+                return data
+        except Exception:
+            return None
+        return None
+
+    def _save_pdf_cache(self, key: str, pages: list[dict[str, Any]]) -> None:
+        self._pdf_cache[key] = pages
+        try:
+            self._pdf_cache_dir.mkdir(parents=True, exist_ok=True)
+            self._pdf_cache_path(key).write_text(
+                json.dumps(pages, ensure_ascii=False), encoding="utf-8"
+            )
+        except Exception as exc:
+            logger.debug("Could not persist PDF cache for %s: %s", key, exc)
+
+    def _extract_pdf_file_with_timeout(
+        self, pdf_path: Path, max_pages: int, timeout_s: int = _PDF_EXTRACT_TIMEOUT_SEC
+    ) -> list[dict[str, Any]]:
+        """Run pypdf extraction in an isolated subprocess so hung PDFs are killed cleanly."""
+        try:
+            proc = subprocess.run(
+                [sys.executable, "-c", _PDF_WORKER_SCRIPT, str(pdf_path), str(max_pages)],
+                capture_output=True,
+                timeout=timeout_s,
+                check=False,
+            )
+        except subprocess.TimeoutExpired:
+            logger.warning(
+                "PDF text extraction timed out after %ds for %s; skipping PDF body.",
+                timeout_s,
+                pdf_path.name,
+            )
+            return []
+        except Exception as exc:
+            logger.warning("PDF subprocess extraction failed for %s: %s", pdf_path.name, exc)
+            return []
+
+        if proc.returncode != 0 or not proc.stdout:
+            return []
+        try:
+            data = json.loads(proc.stdout.decode("utf-8", errors="replace"))
+            return data if isinstance(data, list) else []
+        except Exception:
+            return []
+
     def _download_and_extract_pdf_pages(
         self, pdf_url: str, max_pages: int = 60
     ) -> list[dict[str, Any]]:
+        key = self._normalize_pdf_cache_key(pdf_url)
+        cached = self._load_pdf_cache(key)
+        if cached is not None:
+            logger.info("  [PDF Cache Hit] %s (%d pages)", key, len(cached))
+            return cached[:max_pages]
+
+        extract_cap = max(max_pages, 60)
+        tmp_path: Path | None = None
         try:
-            resp = self.session.get(pdf_url, timeout=self.config.request_timeout)
-            if resp.status_code != 200 or len(resp.content) < 1024:
-                return []
-            reader = PdfReader(io.BytesIO(resp.content))
-            pages: list[dict[str, Any]] = []
-            for idx, page in enumerate(reader.pages[:max_pages], start=1):
-                txt = (page.extract_text() or "").strip()
-                if txt:
-                    pages.append({"page": idx, "text": txt})
-            return pages
+            logger.info("  [PDF] Downloading %s ...", pdf_url)
+            dl_start = time.monotonic()
+            with self.session.get(
+                pdf_url, timeout=(10, 15), stream=True
+            ) as resp:
+                if resp.status_code != 200:
+                    return []
+                total = 0
+                with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tf:
+                    tmp_path = Path(tf.name)
+                    for chunk in resp.iter_content(chunk_size=65536):
+                        if time.monotonic() - dl_start > _PDF_DOWNLOAD_TIMEOUT_SEC:
+                            logger.warning(
+                                "  [PDF] Download exceeded %ds wall-clock limit (%.1f MB so far): %s; skipping.",
+                                _PDF_DOWNLOAD_TIMEOUT_SEC,
+                                total / (1024 * 1024),
+                                pdf_url,
+                            )
+                            return []
+                        if not chunk:
+                            continue
+                        total += len(chunk)
+                        if total > _PDF_EXTRACT_MAX_BYTES:
+                            logger.warning(
+                                "  [PDF] Exceeded %d MB safety limit: %s; skipping.",
+                                _PDF_EXTRACT_MAX_BYTES // (1024 * 1024),
+                                pdf_url,
+                            )
+                            return []
+                        tf.write(chunk)
+                if total < 1024:
+                    return []
+
+            logger.info(
+                "  [PDF] Downloaded %.1f MB in %.1fs; extracting text ...",
+                total / (1024 * 1024),
+                time.monotonic() - dl_start,
+            )
+            pages = self._extract_pdf_file_with_timeout(
+                tmp_path, max_pages=extract_cap, timeout_s=_PDF_EXTRACT_TIMEOUT_SEC
+            )
+            if pages:
+                self._save_pdf_cache(key, pages)
+            return pages[:max_pages]
         except Exception as exc:
-            logger.debug("PDF extraction failed for %s: %s", pdf_url, exc)
+            logger.warning("PDF download/extraction failed for %s: %s", pdf_url, exc)
             return []
+        finally:
+            if tmp_path is not None:
+                try:
+                    tmp_path.unlink(missing_ok=True)
+                except Exception:
+                    pass
 
     @staticmethod
     def _extract_arxiv_id(text: str) -> str | None:

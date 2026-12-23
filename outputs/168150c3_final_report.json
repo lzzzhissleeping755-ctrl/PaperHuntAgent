@@ -1,0 +1,253 @@
+{
+  "run_id": "168150c3",
+  "created_at": "2026-12-22T15:12:09Z",
+  "user_query": "Multi-agent AI system for alpha factor mining and discovery in quantitative trading (ETF / equity)",
+  "seed_paper": null,
+  "weights_version": "v1",
+  "weights_used": {
+    "quality_score": 0.5,
+    "feasibility_score": 0.5
+  },
+  "ranking": [
+    {
+      "rank": 1,
+      "title": "RD-Agent-Quant: Co-Evolving Factors and Models via Multi-Agent Loops",
+      "doi": "10.48550/arXiv.2505.15155",
+      "year": 2025,
+      "venue": "arXiv",
+      "quality_score": 87,
+      "feasibility_score": 88,
+      "combined_score": 88,
+      "repo_status": "found",
+      "repo_url": "mock://repo/RD-Agent",
+      "top_strength": "Full open-source Qlib-integrated codebase with strong community adoption.",
+      "top_weakness": "Preprint status and high LLM token cost during multi-round evolution.",
+      "critical_blockers": []
+    },
+    {
+      "rank": 2,
+      "title": "AlphaAgent: LLM-Driven Multi-Agent Framework for Formulaic Alpha Mining",
+      "doi": "10.48550/arXiv.2502.16789",
+      "year": 2025,
+      "venue": "arXiv / KDD",
+      "quality_score": 76,
+      "feasibility_score": 78,
+      "combined_score": 77,
+      "repo_status": "found",
+      "repo_url": "mock://repo/AlphaAgent",
+      "top_strength": "Clear AST-regularized factor originality control across multiple agents.",
+      "top_weakness": "Transaction cost sensitivity analysis is limited.",
+      "critical_blockers": []
+    }
+  ],
+  "reports": [
+    {
+      "paper_title": "RD-Agent-Quant: Co-Evolving Factors and Models via Multi-Agent Loops",
+      "repo_status": "found",
+      "repo_url": "mock://repo/RD-Agent",
+      "quality_score": 87,
+      "feasibility_score": 88,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "All agent roles and prompt templates are explicitly published in prompts/.",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Figure 2",
+              "snippet": "Factor Proposer -> Evaluator -> Feedback Loop architecture."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 25-42",
+              "snippet": "Multi-agent workflow with configurable prompt YAML files."
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "Modern Python 3.10+ dependencies with Dockerfile and pinned requirements.",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 1-20",
+              "snippet": "requires-python >= 3.10, pydantic, qlib."
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "Max iterations and temperature are exposed in config; sliding window memory is documented.",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Implementation Details",
+              "snippet": "temperature=0.3, max_rounds=10, top-k memory retention."
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "Uses standard IC, ICIR, Annualized Return, Sharpe, and MaxDD against Buy&Hold and LightGBM.",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 8, Table 2",
+              "snippet": "Metrics: IC, ICIR, AR, IR, MaxDD compared with Alpha158."
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "Data loader is cleanly decoupled; ETF OHLCV integration requires minimal edits.",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "src/data_loader.py, Lines 10-28",
+              "snippet": "load_market_data(path) returns standard OHLCV MultiIndex DataFrame."
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [],
+      "adaptation_effort_estimate": "Low (1-2 hours, adapt data_loader.py to local ETF CSV/Parquet)"
+    },
+    {
+      "paper_title": "AlphaAgent: LLM-Driven Multi-Agent Framework for Formulaic Alpha Mining",
+      "repo_status": "found",
+      "repo_url": "mock://repo/AlphaAgent",
+      "quality_score": 76,
+      "feasibility_score": 78,
+      "audit_dimensions": [
+        {
+          "dimension": "System Design & Prompt Transparency",
+          "conclusion": "All agent roles and prompt templates are explicitly published in prompts/.",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 4, Figure 2",
+              "snippet": "Factor Proposer -> Evaluator -> Feedback Loop architecture."
+            },
+            {
+              "source": "GitHub Repo",
+              "location": "README.md, Lines 25-42",
+              "snippet": "Multi-agent workflow with configurable prompt YAML files."
+            }
+          ]
+        },
+        {
+          "dimension": "Engineering & Environment Viability",
+          "conclusion": "Modern Python 3.10+ dependencies with Dockerfile and pinned requirements.",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "pyproject.toml, Lines 1-20",
+              "snippet": "requires-python >= 3.10, pydantic, qlib."
+            }
+          ]
+        },
+        {
+          "dimension": "Control Flow & Hidden Black-boxes",
+          "conclusion": "Max iterations and temperature are exposed in config; sliding window memory is documented.",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 7, Implementation Details",
+              "snippet": "temperature=0.3, max_rounds=10, top-k memory retention."
+            }
+          ]
+        },
+        {
+          "dimension": "Evaluation Replicability",
+          "conclusion": "Uses standard IC, ICIR, Annualized Return, Sharpe, and MaxDD against Buy&Hold and LightGBM.",
+          "evidence_chain": [
+            {
+              "source": "Paper PDF",
+              "location": "Page 8, Table 2",
+              "snippet": "Metrics: IC, ICIR, AR, IR, MaxDD compared with Alpha158."
+            }
+          ]
+        },
+        {
+          "dimension": "Domain Adaptation Effort",
+          "conclusion": "Data loader is cleanly decoupled; ETF OHLCV integration requires minimal edits.",
+          "evidence_chain": [
+            {
+              "source": "GitHub Repo",
+              "location": "src/data_loader.py, Lines 10-28",
+              "snippet": "load_market_data(path) returns standard OHLCV MultiIndex DataFrame."
+            }
+          ]
+        }
+      ],
+      "critical_blockers": [],
+      "adaptation_effort_estimate": "Low (1-2 hours, adapt data_loader.py to local ETF CSV/Parquet)"
+    }
+  ],
+  "scores": [
+    {
+      "paper_title": "RD-Agent-Quant: Co-Evolving Factors and Models via Multi-Agent Loops",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 12,
+        "B": 25,
+        "C": 20,
+        "D": 15,
+        "E": 15,
+        "base_total": 87
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "Multi-agent factor-model co-evolution directly targeting quantitative alpha mining."
+      },
+      "final_score": 87,
+      "top_strength": "Full open-source Qlib-integrated codebase with strong community adoption.",
+      "top_weakness": "Preprint status and high LLM token cost during multi-round evolution.",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    },
+    {
+      "paper_title": "AlphaAgent: LLM-Driven Multi-Agent Framework for Formulaic Alpha Mining",
+      "access_status": "accessible",
+      "access_source": "arXiv",
+      "base_scores": {
+        "A": 20,
+        "B": 20,
+        "C": 16,
+        "D": 10,
+        "E": 10,
+        "base_total": 76
+      },
+      "relevance": {
+        "coefficient": 1.0,
+        "reason": "Dedicated multi-agent framework for formulaic alpha factor generation."
+      },
+      "final_score": 76,
+      "top_strength": "Clear AST-regularized factor originality control across multiple agents.",
+      "top_weakness": "Transaction cost sensitivity analysis is limited.",
+      "discovered_pdf_url": null,
+      "discovered_github_repo": null
+    }
+  ],
+  "inaccessible": [
+    {
+      "access_status": "restricted_or_missing",
+      "scoring_aborted": true,
+      "available_metadata": {
+        "title": "Paywalled Multi-Agent Trading Study Without Open Preprint",
+        "doi": "10.9999/paywalled.2025.001",
+        "authors": [
+          "Eve Smith"
+        ],
+        "year": 2025,
+        "venue": "Journal of Finance"
+      },
+      "missing_critical_info": [
+        "No Open Access PDF found via arXiv, Unpaywall, CORE, or Semantic Scholar."
+      ],
+      "fallback_action": "Obtain PDF manually via institutional subscription."
+    }
+  ],
+  "summary": "Top pick: RD-Agent-Quant: Co-Evolving Factors and Models via Multi-Agent Loops (Q=87, F=88, combined=88, repo=found); Key risk/note: Preprint status and high LLM token cost during multi-round evolution.. Evaluated 2 accessible papers; 1 inaccessible."
+}
