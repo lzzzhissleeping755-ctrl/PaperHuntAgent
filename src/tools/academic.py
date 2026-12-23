@@ -1,4 +1,4 @@
-"""Academic literature search, citation graph, and Open Access PDF tools."""
+"""Academic literature search, citation graph, Open Access PDF, and local report PDF tools."""
 
 from __future__ import annotations
 
@@ -8,6 +8,7 @@ import re
 import time
 import urllib.parse
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import Any
 
 import requests
@@ -27,13 +28,13 @@ ARXIV_ID_RE = re.compile(r"(\d{4}\.\d{4,5})(?:v\d+)?")
 
 
 class AcademicTools:
-    """Stateless wrapper around compliant academic APIs."""
+    """Stateless wrapper around compliant academic APIs and local PDF reading."""
 
     def __init__(self, config: PipelineConfig) -> None:
         self.config = config
         self.session = requests.Session()
         self.session.headers.update(
-            {"User-Agent": "PaperResearchPipeline/0.1 (Academic Research Tool)"}
+            {"User-Agent": "PaperResearchPipeline/0.2 (Academic Research Tool)"}
         )
 
     def _s2_headers(self) -> dict[str, str]:
@@ -65,8 +66,38 @@ class AcademicTools:
                 return None
         return None
 
+    def _resolve_local_file(self, local_file_path: str | None) -> Path | None:
+        if not local_file_path:
+            return None
+        p = Path(local_file_path)
+        if p.exists() and p.is_file():
+            return p
+        rel = self.config.project_root / local_file_path
+        if rel.exists() and rel.is_file():
+            return rel
+        return None
+
+    def _extract_local_pages(self, path: Path, max_pages: int = 60) -> list[dict[str, Any]]:
+        try:
+            if path.suffix.lower() == ".pdf":
+                reader = PdfReader(str(path))
+                pages: list[dict[str, Any]] = []
+                for idx, page in enumerate(reader.pages[:max_pages], start=1):
+                    txt = (page.extract_text() or "").strip()
+                    if txt:
+                        pages.append({"page": idx, "text": txt})
+                return pages
+            raw = path.read_text(encoding="utf-8", errors="replace")
+            chunk = 3000
+            return [
+                {"page": i + 1, "text": raw[i * chunk : (i + 1) * chunk]}
+                for i in range(min(max_pages, max(1, (len(raw) + chunk - 1) // chunk)))
+            ]
+        except Exception as exc:
+            logger.debug("Local file extraction failed for %s: %s", path, exc)
+            return []
+
     def search_semantic_scholar(self, query: str, limit: int = 15) -> dict[str, Any]:
-        """Search Semantic Scholar for papers; falls back to arXiv if rate-limited."""
         limit = max(1, min(int(limit), 30))
         fields = (
             "paperId,title,abstract,year,venue,authors,externalIds,"
@@ -82,7 +113,9 @@ class AcademicTools:
         if data and data.get("data"):
             for item in data["data"]:
                 ext = item.get("externalIds") or {}
-                doi = ext.get("DOI") or (f"10.48550/arXiv.{ext['ArXiv']}" if ext.get("ArXiv") else None)
+                doi = ext.get("DOI") or (
+                    f"10.48550/arXiv.{ext['ArXiv']}" if ext.get("ArXiv") else None
+                )
                 oa_pdf = (item.get("openAccessPdf") or {}).get("url")
                 if not oa_pdf and ext.get("ArXiv"):
                     oa_pdf = f"https://arxiv.org/pdf/{ext['ArXiv']}.pdf"
@@ -211,7 +244,31 @@ class AcademicTools:
             "citations": _fmt(data.get("citations")),
         }
 
-    def search_open_access_papers(self, doi: str | None = None, title: str = "") -> dict[str, Any]:
+    def search_open_access_papers(
+        self,
+        doi: str | None = None,
+        title: str = "",
+        local_file_path: str | None = None,
+    ) -> dict[str, Any]:
+        """Phase 0 OA check: reads local research report PDF directly when provided, else queries OA APIs."""
+        local_path = self._resolve_local_file(local_file_path)
+        if local_path is not None:
+            pages = self._extract_local_pages(local_path, max_pages=40)
+            if pages:
+                joined = "\n\n".join(f"[Page {p['page']}]\n{p['text']}" for p in pages)
+                github_links = list(
+                    dict.fromkeys(g.rstrip(".,)") for g in GITHUB_URL_RE.findall(joined))
+                )
+                return {
+                    "status": "found",
+                    "source": "Local Research Report PDF",
+                    "pdf_url": str(local_path),
+                    "github_links": github_links[:5],
+                    "metadata": {"title": title or local_path.stem, "doi": doi},
+                    "abstract": joined[:1200],
+                    "text_excerpt": joined[:12000],
+                }
+
         pdf_url: str | None = None
         source: str | None = None
         metadata: dict[str, Any] = {"title": title, "doi": doi}
@@ -281,7 +338,7 @@ class AcademicTools:
         pdf_excerpt = ""
         github_links: list[str] = []
         if pdf_url:
-            pages = self._download_and_extract_pdf_pages(pdf_url, max_pages=10)
+            pages = self._download_and_extract_pdf_pages(pdf_url, max_pages=40)
             if pages:
                 joined = "\n\n".join(f"[Page {p['page']}]\n{p['text']}" for p in pages)
                 pdf_excerpt = joined[:12000]
@@ -313,9 +370,104 @@ class AcademicTools:
             "abstract": abstract_text[:500] if abstract_text else "",
         }
 
+    @staticmethod
+    def _build_section_index(pages: list[dict[str, Any]]) -> dict[str, Any]:
+        """Scan all extracted pages to locate Appendix, Prompt, Hyperparameter, and GitHub pages."""
+        appendix_pages: list[int] = []
+        prompt_pages: list[int] = []
+        hyperparam_pages: list[int] = []
+        github_pages: list[int] = []
+
+        for p in pages:
+            num = p["page"]
+            low = p["text"].lower()
+            if re.search(r"\bappendix\b|附录|supplementary", low):
+                appendix_pages.append(num)
+            if re.search(r"\bprompt\b|system prompt|instruction template|提示词", low):
+                prompt_pages.append(num)
+            if re.search(r"hyperparameter|implementation detail|temperature|max_round|超参数", low):
+                hyperparam_pages.append(num)
+            if "github.com/" in low:
+                github_pages.append(num)
+
+        return {
+            "total_pages": len(pages),
+            "appendix_pages": appendix_pages[:12],
+            "prompt_pages": prompt_pages[:12],
+            "hyperparameter_pages": hyperparam_pages[:12],
+            "github_pages": github_pages[:10],
+        }
+
+    @classmethod
+    def _select_pages_for_response(
+        cls,
+        pages: list[dict[str, Any]],
+        section_index: dict[str, Any],
+        start_page: int | None = None,
+        end_page: int | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return explicit page range if requested, else front pages + auto-detected Appendix/Prompt/GitHub pages."""
+        if start_page is not None or end_page is not None:
+            sp = max(1, int(start_page or 1))
+            ep = min(len(pages), int(end_page or (sp + 7)))
+            if ep - sp + 1 > 8:
+                ep = sp + 7
+            return [
+                {"page": p["page"], "text": p["text"][:2500]}
+                for p in pages
+                if sp <= p["page"] <= ep
+            ]
+
+        selected_nums: list[int] = [p["page"] for p in pages[:8]]
+        priority_late = (
+            section_index["github_pages"]
+            + section_index["prompt_pages"]
+            + section_index["appendix_pages"]
+            + section_index["hyperparameter_pages"]
+        )
+        for num in priority_late:
+            if num not in selected_nums:
+                selected_nums.append(num)
+            if len(selected_nums) >= 14:
+                break
+        selected_set = set(selected_nums)
+        return [
+            {"page": p["page"], "text": p["text"][:1600]}
+            for p in pages
+            if p["page"] in selected_set
+        ]
+
     def fetch_paper_sections(
-        self, doi: str | None = None, title: str = "", pdf_url: str | None = None
+        self,
+        doi: str | None = None,
+        title: str = "",
+        pdf_url: str | None = None,
+        local_file_path: str | None = None,
+        start_page: int | None = None,
+        end_page: int | None = None,
     ) -> dict[str, Any]:
+        """Fetch page-numbered text & section index from a local report PDF or Open Access PDF (up to 60 pages)."""
+        local_path = self._resolve_local_file(local_file_path)
+        if local_path is not None:
+            pages = self._extract_local_pages(local_path, max_pages=60)
+            if pages:
+                all_text = "\n".join(p["text"] for p in pages)
+                github_links = list(
+                    dict.fromkeys(g.rstrip(".,)") for g in GITHUB_URL_RE.findall(all_text))
+                )
+                section_index = self._build_section_index(pages)
+                compact_pages = self._select_pages_for_response(
+                    pages, section_index, start_page=start_page, end_page=end_page
+                )
+                return {
+                    "status": "ok",
+                    "pdf_url": str(local_path),
+                    "total_pages_extracted": len(pages),
+                    "section_index": section_index,
+                    "github_links_in_pdf": github_links[:10],
+                    "pages": compact_pages,
+                }
+
         resolved_pdf = pdf_url
         if not resolved_pdf:
             oa = self.search_open_access_papers(doi=doi, title=title)
@@ -328,7 +480,7 @@ class AcademicTools:
                     "note": "No open-access PDF available for page-level static inspection.",
                 }
 
-        pages = self._download_and_extract_pdf_pages(resolved_pdf, max_pages=18)
+        pages = self._download_and_extract_pdf_pages(resolved_pdf, max_pages=60)
         if not pages:
             return {
                 "status": "extract_failed",
@@ -337,14 +489,18 @@ class AcademicTools:
                 "note": "PDF URL was found but text extraction failed.",
             }
 
-        compact_pages = [{"page": p["page"], "text": p["text"][:1600]} for p in pages[:14]]
         all_text = "\n".join(p["text"] for p in pages)
         github_links = list(dict.fromkeys(g.rstrip(".,)") for g in GITHUB_URL_RE.findall(all_text)))
+        section_index = self._build_section_index(pages)
+        compact_pages = self._select_pages_for_response(
+            pages, section_index, start_page=start_page, end_page=end_page
+        )
         return {
             "status": "ok",
             "pdf_url": resolved_pdf,
             "total_pages_extracted": len(pages),
-            "github_links_in_pdf": github_links[:5],
+            "section_index": section_index,
+            "github_links_in_pdf": github_links[:10],
             "pages": compact_pages,
         }
 
@@ -371,7 +527,7 @@ class AcademicTools:
         return None
 
     def _download_and_extract_pdf_pages(
-        self, pdf_url: str, max_pages: int = 12
+        self, pdf_url: str, max_pages: int = 60
     ) -> list[dict[str, Any]]:
         try:
             resp = self.session.get(pdf_url, timeout=self.config.request_timeout)

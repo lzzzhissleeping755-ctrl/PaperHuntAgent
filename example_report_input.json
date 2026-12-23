@@ -1,0 +1,9 @@
+{
+  "mode": "report",
+  "user_query": "Multi-agent AI system for alpha factor mining and discovery in quantitative trading",
+  "report_paths": [
+    "reports/your_quant_agent_report.pdf"
+  ],
+  "seed_paper": null,
+  "max_papers": 10
+}

@@ -1,4 +1,4 @@
-"""Pydantic data contracts for all 3 agents, orchestrator outputs, and logs."""
+"""Pydantic data contracts for all agents, orchestrator outputs, and logs."""
 
 from __future__ import annotations
 
@@ -13,9 +13,21 @@ class SeedPaper(BaseModel):
 
 
 class PipelineInput(BaseModel):
-    user_query: str
+    mode: Literal["search", "report", "hybrid"] = "search"
+    user_query: str = (
+        "Multi-agent AI system for alpha factor mining and discovery in quantitative trading"
+    )
     seed_paper: SeedPaper | None = None
+    report_paths: list[str] = Field(default_factory=list)
     max_papers: int = Field(default=10, ge=1, le=50)
+
+    @model_validator(mode="after")
+    def validate_mode_inputs(self) -> "PipelineInput":
+        if self.mode in ("report", "hybrid") and not self.report_paths:
+            raise ValueError(
+                f"mode='{self.mode}' requires at least one file path in `report_paths`."
+            )
+        return self
 
 
 class PaperCandidate(BaseModel):
@@ -28,6 +40,9 @@ class PaperCandidate(BaseModel):
     discovery_method: str = "semantic_search"
     github_repo: str | None = None
     pdf_url: str | None = None
+    local_file_path: str | None = None
+    source_report: str | None = None
+    report_context: str | None = None
 
 
 class BaseScores(BaseModel):
@@ -93,6 +108,7 @@ class AuditDimension(BaseModel):
 
 class EvaluationReport(BaseModel):
     paper_title: str
+    usability_status: Literal["usable", "prompts_only", "unusable"] = "usable"
     repo_status: Literal["found", "not_found"]
     repo_url: str | None = None
     quality_score: int = Field(ge=0, le=100)
@@ -104,6 +120,8 @@ class EvaluationReport(BaseModel):
     audit_dimensions: list[AuditDimension] = Field(default_factory=list)
     critical_blockers: list[str] = Field(default_factory=list)
     adaptation_effort_estimate: str = ""
+    reproduction_cost_estimate: str = ""
+    lookahead_bias_risk: str = ""
 
 
 class RankingEntry(BaseModel):
@@ -112,6 +130,8 @@ class RankingEntry(BaseModel):
     doi: str | None = None
     year: int | None = None
     venue: str = ""
+    discovery_method: str = ""
+    source_report: str | None = None
     quality_score: int
     feasibility_score: int
     combined_score: int
@@ -120,13 +140,17 @@ class RankingEntry(BaseModel):
     top_strength: str = ""
     top_weakness: str = ""
     critical_blockers: list[str] = Field(default_factory=list)
+    reproduction_cost_estimate: str = ""
+    lookahead_bias_risk: str = ""
 
 
 class FinalReport(BaseModel):
     run_id: str
     created_at: str
+    mode: str = "search"
     user_query: str
     seed_paper: SeedPaper | None = None
+    report_paths: list[str] = Field(default_factory=list)
     weights_version: str
     weights_used: dict[str, float]
     ranking: list[RankingEntry] = Field(default_factory=list)
@@ -134,6 +158,8 @@ class FinalReport(BaseModel):
     scores: list[dict[str, Any]] = Field(default_factory=list)
     inaccessible: list[dict[str, Any]] = Field(default_factory=list)
     summary: str = ""
+    log_file: str | None = None
+    trace_file: str | None = None
 
 
 class RunLogRecord(BaseModel):

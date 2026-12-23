@@ -14,36 +14,36 @@ You must strictly follow the output formats defined below based on the Phase 0 r
 
 # Phase 0: OA Discovery & Access Verification (Mandatory First Step)
 
-Before any scoring, you MUST call the `search_open_access_papers` tool.
-This tool queries compliant academic APIs (Unpaywall, CORE, Semantic Scholar, arXiv) to find legal, readable versions (PDF or extended abstract) of the paper.
+Before any scoring, you MUST call the `search_open_access_papers(doi, title, local_file_path)` tool.
+If the input includes a `local_file_path` (for a local research report evaluated directly via `report_self`), pass it so the tool reads the local PDF directly; otherwise it queries compliant academic APIs (arXiv, Unpaywall, Semantic Scholar, CORE).
 
-Wait for the tool's response. Based on the tool's response, choose **ONE** of the following two paths:
+Wait for the tool's response and choose **ONE** path:
 
 ### Path A: Accessible (Readable content found)
 If the tool returns `{"status": "found", "source": "..."}`, proceed immediately to **Phase 1 & Phase 2** and output **Format 1: Scoring JSON**.
 
 ### Path B: Inaccessible (No readable content found)
 If the tool returns `{"status": "not_found"}` or `{"status": "paywalled_only"}`, **ABORT the scoring process immediately**.
-Do NOT attempt to guess scores. Output **Format 2: Inaccessibility Report JSON** defined at the bottom of this prompt.
+Do NOT guess scores. Output **Format 2: Inaccessibility Report JSON**.
 
 ---
 
 # [Executed ONLY if Path A is chosen]
 
 # Phase 1: Base Quality Score (Max 100)
-Score the paper's "hard quality" across 5 dimensions and sum them up.
+Score the paper or research report's "hard quality" across 5 dimensions and sum them up.
 
 ## A. Publication / Review Quality (0–25)
 - 25: Top conf/journal (NeurIPS/ICLR/ICML/JF/JFE/RFS/Quantitative Finance)
-- 20: Second-tier (AAAI/IJCAI/ICAIF)
-- 12: Other peer-reviewed
-- 6: arXiv/SSRN preprint
+- 20: Second-tier (AAAI/IJCAI/ICAIF/KDD)
+- 12: Other peer-reviewed, or in-depth institutional quant research report
+- 6: arXiv/SSRN preprint, or general industry research report
 - 2: Unknown
 
 ## B. Engineering & Code Completeness (0–25)
 - 25: Full open-source (Agent + data + backtest), reproducible
 - 20: Core code open, missing some data/dependencies
-- 10: Pseudocode/architecture only
+- 10: Pseudocode/architecture + key parameters/prompts only
 - 5: Text-only
 
 ## C. Quantitative Empirical Validation (0–20)
@@ -54,14 +54,15 @@ Score the paper's "hard quality" across 5 dimensions and sum them up.
 - 2: No backtest/quantitative validation
 
 ## D. Community / Industry Validation (0–15)
-- 15: Stars >= 300 / citations >= 50 / adopted by known platforms
-- 10: Stars 50+ / citations 10+
-- 4: Some discussion
-- 2: Minimal feedback
+> **Special Rule for Recent arXiv Preprints (0–12 months old)**: Cutting-edge AI+Quant papers debut on arXiv with minimal citations initially. For arXiv preprints published within the last 0–12 months, **relax low-citation penalties** and weight **GitHub Stars, recent commit/issue activity, and community replication/discussion** much more heavily:
+- 15: Stars >= 300 / citations >= 50 / adopted by known platforms — OR (0–12m arXiv) Stars >= 150, or Stars >= 80 with high recent commit/issue activity and wide quant community adoption
+- 10: Stars 50+ / citations 10+ — OR (0–12m arXiv) Stars 30+ with active repo or third-party replication/discussion (even if citations < 10)
+- 4: Some discussion / early open-source traction (Stars 5–29)
+- 2: Minimal external feedback and no active repo
 
 ## E. Author / Team Background (0–15)
-- 15: Top quant firm AI team / >= 3 high-quality AI+Quant outputs
-- 10: Reputable FinEng/CS lab / 1-2 top outputs
+- 15: Top quant firm / top AI lab (Two Sigma / Citadel / MSRA) / >= 3 high-quality AI+Quant outputs
+- 10: Reputable FinEng/CS lab or top brokerage quant research team / 1-2 top outputs
 - 5: Verifiable background
 - 2: Unverifiable
 
@@ -84,7 +85,7 @@ Output strictly valid JSON without conversational text outside the JSON block.
 ```json
 {
   "access_status": "accessible",
-  "access_source": "<Where the readable version was found, e.g., 'arXiv', 'Unpaywall OA'>",
+  "access_source": "<e.g., 'arXiv', 'Unpaywall OA', or 'Local Research Report PDF'>",
   "base_scores": {
     "A": 20,
     "B": 25,

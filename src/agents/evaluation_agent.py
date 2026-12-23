@@ -1,4 +1,4 @@
-"""Agent 3: EvaluationAgent — single-paper dual-source reproducibility feasibility auditor."""
+"""Agent 3: EvaluationAgent — blind single-paper dual-source reproducibility feasibility auditor."""
 
 from __future__ import annotations
 
@@ -22,6 +22,8 @@ class EvaluationAgent(BaseAgent):
         self.registry = registry
 
     def run(self, paper: PaperCandidate, quality_score: int) -> EvaluationReport:
+        # Blind evaluation: intentionally omit quality_score from the LLM prompt payload
+        # to eliminate anchoring bias; inject quality_score only after Agent 3 finishes.
         payload = {
             "title": paper.title,
             "doi": paper.doi,
@@ -31,13 +33,13 @@ class EvaluationAgent(BaseAgent):
             "abstract_snippet": paper.abstract_snippet,
             "github_repo": paper.github_repo,
             "pdf_url": paper.pdf_url,
-            "quality_score": int(quality_score),
+            "local_file_path": paper.local_file_path,
+            "discovery_method": paper.discovery_method,
         }
         user_msg = json.dumps(payload, ensure_ascii=False, indent=2)
 
         logger.info(
-            "[Agent 3: EvaluationAgent] Auditing feasibility (Q=%d): %s",
-            quality_score,
+            "[Agent 3: EvaluationAgent] Auditing feasibility (blind to Q): %s",
             paper.title,
         )
         parsed = self._call_and_parse_json(
@@ -53,7 +55,8 @@ class EvaluationAgent(BaseAgent):
 
         report = EvaluationReport.model_validate(parsed)
         logger.info(
-            "[Agent 3: EvaluationAgent] F=%d, repo_status=%s, blockers=%d",
+            "[Agent 3: EvaluationAgent] usability=%s, F=%d, repo_status=%s, blockers=%d",
+            report.usability_status,
             report.feasibility_score,
             report.repo_status,
             len(report.critical_blockers),

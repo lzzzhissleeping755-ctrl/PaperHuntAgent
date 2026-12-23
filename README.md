@@ -1,8 +1,6 @@
 # Paper Research Pipeline — Multi-Agent Alpha Mining in Quant Finance
 
-一个由 **PaperSearchAgent → PaperScoreAgent → EvaluationAgent** 组成的三阶段科研流水线，面向 **量化金融 × Multi-Agent AI（Alpha Mining / Factor Mining）** 方向，实现 **文献检索 → OA 校验与质量打分 → 双源复现可行性审计 → 双维度加权终排**。
-
-A three-stage multi-agent research pipeline (**Search → Score → Feasibility Audit → Weighted Ranking**) for discovering and auditing reproducible *Multi-Agent Alpha Mining* papers in Quantitative Finance.
+一个由 **Stage 1（PaperSearchAgent / ReportExtractAgent）→ Stage 2（PaperScoreAgent）→ Stage 3（EvaluationAgent）** 组成的三阶段科研流水线，面向 **量化金融 × Multi-Agent AI（Alpha Mining / Factor Mining）** 方向，支持 **联网主题检索**、**本地 PDF 研报抽取（含研报本体评估）** 与 **混合模式**，最终产出双维度加权终排、可追溯复现可行性审计报告与完整运行日志。
 
 ---
 
@@ -10,26 +8,33 @@ A three-stage multi-agent research pipeline (**Search → Score → Feasibility 
 
 ```mermaid
 flowchart TD
-    U["Input<br/>user_query + seed_paper (optional)"] --> A1
-    A1["Agent 1: PaperSearchAgent<br/>Semantic Scholar / arXiv / GitHub"] -->|"PaperCandidate[]"| ORCH
-    ORCH["Orchestrator (pipeline.py)<br/>Pure Python, Non-Agent"] -->|"Single paper"| A2
-    A2["Agent 2: PaperScoreAgent<br/>Phase 0 OA Check + 2-Stage Score"] -->|"quality_score (Q) or Inaccessible"| ORCH
-    ORCH -->|"Single paper + injected Q"| A3
-    A3["Agent 3: EvaluationAgent<br/>Phase 0 Repo Discovery + Dual-Source Audit"] -->|"feasibility_score (F) + Evidence Chain"| ORCH
-    ORCH -->|"combined = round(w_q*Q + w_f*F)"| OUT["outputs/final_report.json<br/>outputs/latest_report.md"]
-    ORCH -.-> LOG["logs/run_log.jsonl<br/>logs/feedback.jsonl<br/>weights.json"]
+    U["Input<br/>mode: search / report / hybrid"] --> ROUTER["Orchestrator Stage 1 Router<br/>(pipeline.py, Pure Python)"]
+    ROUTER -->|"search / hybrid"| A1A["Agent 1A: PaperSearchAgent<br/>Semantic Scholar / arXiv / GitHub"]
+    ROUTER -->|"report / hybrid"| A1B["Agent 1B: ReportExtractAgent<br/>Report Self + Body + References"]
+    A1A -->|"PaperCandidate[]"| MERGE["Dedup & max_papers Cap<br/>(Report-First Priority)"]
+    A1B -->|"PaperCandidate[] (year >= 2024)"| MERGE
+    MERGE -->|"Single paper"| A2["Agent 2: PaperScoreAgent<br/>Phase 0 OA/Local PDF + 0-12m arXiv Rule"]
+    A2 -->|"quality_score (Q) or Inaccessible"| ORCH2["Orchestrator"]
+    ORCH2 -->|"Single paper (blind to Q)"| A3["Agent 3: EvaluationAgent<br/>Open-Source Gate + Appendix + Anti-Hollow-Repo"]
+    A3 -->|"feasibility_score (F) + Evidence Chain"| OUT["outputs/final_report.json<br/>outputs/latest_report.md<br/>logs/runs/<run_id>.log & _trace.jsonl"]
 ```
 
-### Core Design Principles
-- **Scoring, not hard filtering**: Agents produce structured scores & traceable reports; ranking is handled strictly by `pipeline.py`.
-- **Single-paper evaluation**: `PaperScoreAgent` and `EvaluationAgent` evaluate one paper per call to prevent context dilution.
-- **Phase 0 OA circuit-breaker**: `PaperScoreAgent` verifies Open Access availability (`arXiv`, `Unpaywall`, `Semantic Scholar`, `CORE`) before scoring; paywalled/missing papers are routed to `inaccessible` without guessing scores.
-- **Dual-source static audit**: `EvaluationAgent` cross-checks page-numbered PDF text and line-numbered GitHub files (`README.md`, `prompts/`, `requirements.txt`, `data_loader.py`) without executing untrusted code.
-- **Multi-provider LLM support**: Switch seamlessly between **Google Gemini**, **OpenAI / OpenAI-compatible** (GPT, DeepSeek, OpenRouter, Ollama), **Anthropic Claude**, or offline **`mock`** mode via `.env`.
+### Key Features
+- **三种 Stage 1 输入模式 (`--mode`)**:
+  - `search`（默认）：联网多渠道文献检索（Semantic Scholar / arXiv / GitHub）。
+  - `report`：读取本地 PDF/MD 专业研究报告，支持 **通道 0（研报本体 `report_self`）+ 通道 1（正文提及论文 `report_body`）+ 通道 2（参考文献 `report_reference`）**，严格限定 `year >= 2024`。
+  - `hybrid`：先跑 `ReportExtractAgent`（研报候选优先占配额），剩余名额由 `PaperSearchAgent` 补齐并按 DOI/标题去重，严格受 `--max-papers` 封顶控制。
+- **arXiv 新预印本 D 维度宽容机制 (`PaperScoreAgent`)**：对近 0–12 个月发布的 arXiv 预印本，减轻低引用惩罚，转而重点评估 GitHub Stars、近期 Commit/Issue 活跃度与社区复现讨论热度。
+- **Agent 3 盲评 + 开源硬门槛 + 防空壳核验 (`EvaluationAgent`)**：
+  - 彻底盲评：不传入 Q 分，消除锚定偏差；审计结束后由编排层注入 Q 分。
+  - 开源/可访问 Prompts 硬门槛：结合正文/附录中的系统缩写、作者与链接多线索定位 GitHub 仓库；若无匹配仓库且正文/附录无完整可复现 Prompts，直接按不可用剔除出终排。
+  - 长 PDF 60 页扫描与附录定向翻页（`section_index` + `start_page`/`end_page`）。
+  - 核心执行链路核验（防空壳仓库）+ `reproduction_cost_estimate`（复现成本估算）+ `lookahead_bias_risk`（LLM 时间泄露与未来函数风险检查）。
+- **完整 Agent 运行日志持久化**：每次运行自动保存 `logs/runs/<run_id>.log`、`logs/runs/<run_id>_trace.jsonl` 与 `logs/run_log.jsonl`。
 
 ---
 
-## Quick Start (Antigravity / Local Terminal)
+## Quick Start
 
 ### 1. Install Dependencies
 ```powershell
@@ -38,53 +43,30 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-### 2. Smoke Test Offline (No API Key Required)
+### 2. Offline Smoke Tests (No API Key Required)
 ```powershell
-python pipeline.py --provider mock --input example_input.json
-```
-Check `outputs/latest_report.md` and `outputs/final_report.json` to verify the full workflow immediately.
+# Mode 1: Direct Search
+python pipeline.py --provider mock --mode search --input example_input.json
 
-### 3. Configure Your LLM Provider
-Copy `.env.example` to `.env` and set your preferred provider and API key:
+# Mode 2: Research Report Extraction
+python pipeline.py --provider mock --mode report --report reports/sample.pdf
+
+# Mode 3: Hybrid (Report + Web Search, capped by --max-papers)
+python pipeline.py --provider mock --mode hybrid --report reports/sample.pdf --max-papers 4
+```
+
+### 3. Configure `.env` and Run Live
+Copy `.env.example` to `.env`, fill in your Gemini / OpenAI / Anthropic API key and `GITHUB_TOKEN`, then:
+
 ```powershell
-Copy-Item .env.example .env
+# Put your PDF research reports into reports/
+python pipeline.py --mode report --report "reports/quant_ai_agents_2025.pdf" --use-cache
+
+# Or run hybrid mode with strict cap
+python pipeline.py --mode hybrid --report "reports/quant_ai_agents_2025.pdf" --query "Multi-agent LLM alpha factor mining" --max-papers 10 --use-cache
 ```
 
-Example `.env` for **Gemini**:
-```env
-LLM_PROVIDER=gemini
-LLM_MODEL=gemini-2.5-flash
-GEMINI_API_KEY=your_key_here
-PROMPT_LANG=zh
-```
-
-Example `.env` for **OpenAI / DeepSeek / OpenRouter**:
-```env
-LLM_PROVIDER=openai
-LLM_MODEL=gpt-4o
-OPENAI_API_KEY=your_key_here
-# OPENAI_BASE_URL=https://api.deepseek.com/v1
-PROMPT_LANG=en
-```
-
-Example `.env` for **Anthropic Claude**:
-```env
-LLM_PROVIDER=anthropic
-LLM_MODEL=claude-sonnet-4-20250514
-ANTHROPIC_API_KEY=your_key_here
-PROMPT_LANG=zh
-```
-
-### 4. Run Real Literature Discovery & Audit
-```powershell
-python pipeline.py --input example_input.json --use-cache
-```
-Or pass a custom query and optional Seed Paper directly:
-```powershell
-python pipeline.py --query "Multi-agent LLM framework for alpha factor mining in quantitative trading" --max-papers 8 --lang zh --use-cache
-```
-
-### 5. Feedback Loop & Weight Optimization (Optional)
+### 4. Feedback & Weight Optimization
 ```powershell
 python record_feedback.py
 python optimize_weights.py
